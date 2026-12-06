@@ -1,1 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Panneau LED" />
+  <meta name="theme-color" content="#0b0b0f" />
+  <title>Panneau LED — Affichage Géant</title>
 
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ÉDITEUR / CONFIGURATION -->
+  <div id="editor-app" class="editor-app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Panneau LED</h1>
+          <p class="subtitle">Affichage géant plein écran paysage</p>
+        </div>
+      </div>
+      <button id="btn-launch-top" class="btn-launch-mini" type="button" aria-label="Lancer en plein écran">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        <span>Lancer</span>
+      </button>
+    </header>
+
+    <!-- Bannière astuce installation iPhone -->
+    <div id="ios-install-tip" class="ios-tip hidden" role="region" aria-label="Astuce iPhone">
+      <div class="ios-tip-text">
+        <strong>Astuce iPhone :</strong> touchez <strong>Partager</strong> (carré avec flèche) puis
+        <strong>« Sur l'écran d'accueil »</strong> pour masquer Safari et profiter d'un vrai plein écran.
+      </div>
+      <button id="btn-dismiss-tip" class="ios-tip-close" type="button" aria-label="Fermer l'astuce">✕</button>
+    </div>
+
+    <main class="editor-layout">
+      <!-- COLONNE GAUCHE / HAUT : APERÇU + TEXTE -->
+      <section class="panel-group">
+        <!-- Aperçu en direct (format paysage 16:9) -->
+        <div class="card preview-card">
+          <div class="card-header-row">
+            <span class="section-label">Aperçu paysage en direct</span>
+            <span id="preview-badge" class="badge">Défilement</span>
+          </div>
+          <div id="preview-stage" class="stage preview-stage" aria-live="off">
+            <div id="preview-track" class="marquee-track">
+              <div id="preview-mirror" class="marquee-mirror">
+                <span id="preview-text" class="marquee-text"></span>
+              </div>
+            </div>
+            <div class="led-overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Texte du message -->
+        <div class="card">
+          <div class="card-header-row">
+            <label class="section-label" for="message-input">Votre texte</label>
+            <button id="btn-clear-text" class="btn-ghost-sm" type="button">Effacer</button>
+          </div>
+          <div class="input-wrap">
+            <textarea
+              id="message-input"
+              rows="2"
+              maxlength="240"
+              placeholder="Écrivez votre message ici…"
+              autocomplete="off"
+              autocorrect="on"
+              spellcheck="true"
+            ></textarea>
+          </div>
+
+          <div class="chips-block">
+            <span class="sub-label">Messages rapides</span>
+            <div id="preset-chips" class="chips-row"></div>
+          </div>
+
+          <div id="history-block" class="chips-block hidden">
+            <span class="sub-label">Récents</span>
+            <div id="history-chips" class="chips-row"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLONNE DROITE / BAS : FORMAT, COULEURS, VITESSE -->
+      <section class="panel-group">
+        <!-- Format & Style -->
+        <div class="card">
+          <span class="section-label">Format &amp; Style</span>
+
+          <div class="control-block">
+            <span class="control-title">Mode</span>
+            <div class="segmented" role="group" aria-label="Mode d'affichage">
+              <button type="button" class="seg-btn" data-setting="mode" data-value="scroll">Défilement</button>
+              <button type="button" class="seg-btn" data-setting="mode" data-value="static">Fixe géant</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-title">Rendu visuel</span>
+            <div class="segmented" role="group" aria-label="Rendu visuel">
+              <button type="button" class="seg-btn" data-setting="visual" data-value="led">Matrice LED</button>
+              <button type="button" class="seg-btn" data-setting="visual" data-value="neon">Néon</button>
+              <button type="button" class="seg-btn" data-setting="visual" data-value="solid">Lisse</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-title">Police</span>
+            <div class="segmented four-cols" role="group" aria-label="Police">
+              <button type="button" class="seg-btn" data-setting="font" data-value="sans">Gras</button>
+              <button type="button" class="seg-btn" data-setting="font" data-value="mono">LED</button>
+              <button type="button" class="seg-btn" data-setting="font" data-value="rounded">Arrondi</button>
+              <button type="button" class="seg-btn" data-setting="font" data-value="serif">Élégant</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="slider-header">
+              <span class="control-title">Taille du texte</span>
+              <span id="size-value" class="value-pill">78%</span>
+            </div>
+            <input id="size-slider" type="range" min="45" max="96" step="1" />
+          </div>
+
+          <div class="toggles-grid">
+            <button type="button" class="toggle-pill" data-toggle="uppercase">
+              <span>MAJUSCULES</span>
+            </button>
+            <button type="button" class="toggle-pill" data-toggle="blink">
+              <span>Clignotant</span>
+            </button>
+            <button type="button" class="toggle-pill" data-toggle="mirror">
+              <span>Miroir</span>
+            </button>
+            <button type="button" class="toggle-pill" data-toggle="reverseDirection">
+              <span id="direction-label">Sens : ← Gauche</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Couleurs -->
+        <div class="card">
+          <div class="card-header-row">
+            <span class="section-label">Couleurs</span>
+            <button id="btn-swap-colors" class="btn-ghost-sm" type="button">⇄ Inverser</button>
+          </div>
+
+          <div class="control-block">
+            <span class="control-title">Couleur du texte</span>
+            <div class="swatches-row" id="text-swatches">
+              <button type="button" class="swatch" data-color="#00F5D4" style="--swatch:#00F5D4" aria-label="Cyan néon"></button>
+              <button type="button" class="swatch" data-color="#39FF14" style="--swatch:#39FF14" aria-label="Vert LED"></button>
+              <button type="button" class="swatch" data-color="#FFB703" style="--swatch:#FFB703" aria-label="Ambre"></button>
+              <button type="button" class="swatch" data-color="#FF2A85" style="--swatch:#FF2A85" aria-label="Rose néon"></button>
+              <button type="button" class="swatch" data-color="#FF3B30" style="--swatch:#FF3B30" aria-label="Rouge vif"></button>
+              <button type="button" class="swatch" data-color="#FFE600" style="--swatch:#FFE600" aria-label="Jaune or"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="--swatch:#FFFFFF" aria-label="Blanc pur"></button>
+              <label class="swatch swatch-picker" aria-label="Couleur texte personnalisée">
+                <input id="text-color-picker" type="color" value="#00F5D4" />
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-title">Couleur de fond</span>
+            <div class="swatches-row" id="bg-swatches">
+              <button type="button" class="swatch" data-color="#000000" style="--swatch:#000000" aria-label="Noir OLED"></button>
+              <button type="button" class="swatch" data-color="#091540" style="--swatch:#091540" aria-label="Bleu nuit"></button>
+              <button type="button" class="swatch" data-color="#240014" style="--swatch:#240014" aria-label="Bordeaux"></button>
+              <button type="button" class="swatch" data-color="#0A1F14" style="--swatch:#0A1F14" aria-label="Vert sombre"></button>
+              <button type="button" class="swatch" data-color="#FFFFFF" style="--swatch:#FFFFFF" aria-label="Blanc"></button>
+              <label class="swatch swatch-picker" aria-label="Couleur fond personnalisée">
+                <input id="bg-color-picker" type="color" value="#000000" />
+                <span aria-hidden="true">+</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vitesse & Orientation -->
+        <div class="card">
+          <span class="section-label">Vitesse &amp; Plein écran</span>
+
+          <div class="control-block">
+            <div class="slider-header">
+              <span class="control-title">Vitesse de défilement</span>
+              <span id="speed-value" class="value-pill">Normale (5/10)</span>
+            </div>
+            <input id="speed-slider" type="range" min="1" max="10" step="1" />
+            <div class="speed-presets">
+              <button type="button" class="speed-chip" data-speed="2">Lent</button>
+              <button type="button" class="speed-chip" data-speed="5">Normal</button>
+              <button type="button" class="speed-chip" data-speed="8">Rapide</button>
+              <button type="button" class="speed-chip" data-speed="10">Turbo</button>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <div class="switch-title">Forcer le mode paysage</div>
+              <div class="switch-sub">Pivote automatiquement l'écran si l'iPhone est tenu verticalement</div>
+            </div>
+            <label class="ios-switch">
+              <input id="force-landscape-toggle" type="checkbox" checked />
+              <span class="ios-switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bouton principal collant en bas -->
+    <div class="launch-dock">
+      <button id="btn-launch" class="btn-launch" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="2.5"></rect>
+          <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none"></polygon>
+        </svg>
+        <span>Lancer en plein écran paysage</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN D'AFFICHAGE GÉANT PLEIN ÉCRAN -->
+  <div id="display-overlay" class="display-overlay hidden" aria-hidden="true">
+    <div id="display-stage" class="stage display-stage">
+      <div id="display-track" class="marquee-track">
+        <div id="display-mirror" class="marquee-mirror">
+          <span id="display-text" class="marquee-text"></span>
+        </div>
+      </div>
+      <div class="led-overlay" aria-hidden="true"></div>
+
+      <!-- Petit indice discret au lancement -->
+      <div id="display-hint" class="display-hint">Touchez l'écran pour les contrôles</div>
+
+      <!-- HUD flottant auto-masqué -->
+      <div id="display-hud" class="display-hud hidden" role="toolbar" aria-label="Contrôles d'affichage">
+        <button id="hud-play-pause" class="hud-btn" type="button" aria-label="Pause ou Lecture">
+          <span id="hud-play-icon">⏸</span>
+        </button>
+
+        <div class="hud-speed-group">
+          <button id="hud-speed-down" class="hud-btn" type="button" aria-label="Ralentir">−</button>
+          <span id="hud-speed-readout" class="hud-readout">5</span>
+          <button id="hud-speed-up" class="hud-btn" type="button" aria-label="Accélérer">+</button>
+        </div>
+
+        <button id="hud-mirror" class="hud-btn" type="button" aria-label="Mode miroir">⇄</button>
+        <button id="hud-rotate" class="hud-btn" type="button" aria-label="Pivoter">↻</button>
+        <button id="hud-exit" class="hud-btn hud-exit" type="button" aria-label="Quitter le plein écran">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
