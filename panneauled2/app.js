@@ -773,11 +773,13 @@
     }
   }
 
-  function enterDisplayMode() {
+  function enterDisplayMode({ skipHistory = false, fromPermalink = false } = {}) {
     if (!state.text.trim()) {
       state.text = 'BIENVENUE ! 🎉';
     }
-    pushHistory(state.text);
+    if (!skipHistory) {
+      pushHistory(state.text);
+    }
 
     isDisplaying = true;
     isPaused = false;
@@ -794,7 +796,9 @@
       displayRunner.resetPosition();
     });
 
-    tryNativeFullscreenAndLandscape();
+    if (!fromPermalink) {
+      tryNativeFullscreenAndLandscape();
+    }
     acquireWakeLock();
     showBriefHint();
   }
@@ -930,11 +934,14 @@
       onStateChange();
     });
 
-    els.btnLaunch.addEventListener('click', enterDisplayMode);
-    els.btnLaunchTop.addEventListener('click', enterDisplayMode);
+    els.btnLaunch.addEventListener('click', () => enterDisplayMode());
+    els.btnLaunchTop.addEventListener('click', () => enterDisplayMode());
 
     // Interactions plein écran
     els.displayStage.addEventListener('click', () => {
+      if (!wakeLock) {
+        acquireWakeLock();
+      }
       if (els.displayHud.classList.contains('hidden')) {
         showHud();
       } else {
@@ -1087,11 +1094,13 @@
   }
 
   function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
-          // Ignore registration failures (e.g. file://)
-        });
+        navigator.serviceWorker
+          .register('./sw.js', { updateViaCache: 'none' })
+          .catch(() => {
+            // Ignore registration failures
+          });
       });
     }
   }
@@ -1099,9 +1108,6 @@
   // ==================== INIT ====================
   function init() {
     const loadedFromLink = loadPermalinkFromUrl();
-    if (loadedFromLink) {
-      els.sharedBanner.classList.remove('hidden');
-    }
 
     renderPresetChips();
     renderHistoryChips();
@@ -1110,10 +1116,21 @@
     checkIosInstallTip();
     registerServiceWorker();
 
-    previewRunner.applyAppearance();
-    requestAnimationFrame(() => {
-      previewRunner.resetPosition();
-    });
+    if (loadedFromLink) {
+      els.sharedBanner.classList.remove('hidden');
+      enterDisplayMode({ skipHistory: true, fromPermalink: true });
+      window.addEventListener('load', () => {
+        if (isDisplaying) {
+          updateDisplayGeometry();
+        }
+      });
+    } else {
+      previewRunner.applyAppearance();
+      requestAnimationFrame(() => {
+        previewRunner.resetPosition();
+      });
+    }
+
     requestAnimationFrame(animationLoop);
   }
 
