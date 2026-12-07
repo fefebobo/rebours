@@ -1,1 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Présidentielle 2027 — Boussole politique (20 questions)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='12' height='36' x='0' fill='%2314284b'/%3E%3Crect width='12' height='36' x='12' fill='%23ffffff'/%3E%3Crect width='12' height='36' x='24' fill='%23c62828'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Écran de verrouillage par mot de passe -->
+  <div id="lock-screen" class="lock-screen" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="tricolor-bar" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="lock-badge">Accès protégé · Présidentielle 2027</div>
+      <h1 id="lock-title">Boussole Politique 2027</h1>
+      <p class="lock-subtitle">
+        Questionnaire en 20 questions (QCM à 5 choix) pour situer vos positions face aux grands axes programmatiques documentés pour l'élection présidentielle française de 2027.
+      </p>
+      <div id="shared-notice" class="shared-notice hidden">
+        <span class="dot"></span>
+        Un résultat partagé via permalink est prêt à être affiché après déverrouillage.
+      </div>
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <label for="password-input" class="sr-only">Mot de passe</label>
+        <div class="password-field">
+          <input
+            id="password-input"
+            type="password"
+            placeholder="Entrez le mot de passe"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" id="toggle-password" class="icon-btn" aria-label="Afficher ou masquer le mot de passe" title="Afficher/masquer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Déverrouiller l'application</button>
+        <p id="lock-error" class="lock-error" role="alert" aria-live="polite"></p>
+      </form>
+      <p class="lock-footnote">
+        Outil d'exploration civique basé sur des synthèses publiques (fin 2026). Aucune donnée personnelle n'est transmise à un serveur.
+      </p>
+    </div>
+  </div>
 
+  <!-- Application principale -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-flag" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <div class="brand-title">Boussole Présidentielle 2027</div>
+            <div class="brand-sub">20 questions · 5 options par question</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-methodology" class="btn btn-ghost btn-sm" type="button">Sources &amp; méthode</button>
+          <button id="btn-logout" class="btn btn-ghost btn-sm" type="button" title="Verrouiller la session">Verrouiller</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Vue Accueil / Intro -->
+      <section id="view-intro" class="view hidden">
+        <div class="hero-card">
+          <div class="eyebrow">Élection présidentielle française · Avril–Mai 2027</div>
+          <h1>Situez vos convictions en 20 questions</h1>
+          <p class="lead">
+            Pour chaque thème majeur du débat public (pouvoir d'achat, retraites, fiscalité, écologie, immigration, sécurité, Europe, institutions), choisissez l'option qui reflète le mieux votre point de vue parmi 5 propositions.
+          </p>
+          <div class="intro-grid">
+            <div class="intro-stat">
+              <div class="stat-val">20</div>
+              <div class="stat-label">Questions politiques thématiques</div>
+            </div>
+            <div class="intro-stat">
+              <div class="stat-val">5</div>
+              <div class="stat-label">Options QCM nuancées par question</div>
+            </div>
+            <div class="intro-stat">
+              <div class="stat-val">6 axes</div>
+              <div class="stat-label">Modèle multi-dimensionnel transparent</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button id="btn-start" class="btn btn-primary btn-lg" type="button">Commencer le questionnaire</button>
+          </div>
+          <p class="disclaimer">
+            Note d'information : Les profils des personnalités déclarées ou pressenties s'appuient sur leurs orientations publiques documentées à fin 2026 (LCP, Public Sénat, ÉlyséeScope, iFRAP, Poligraph). Ce résultat est indicatif et ne constitue ni une recommandation de vote ni un classement de valeur.
+          </p>
+        </div>
+      </section>
+
+      <!-- Vue Questionnaire -->
+      <section id="view-quiz" class="view hidden">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="q-theme-badge" class="theme-badge">Thème</span>
+            <span id="q-counter" class="q-counter">Question 1 / 20</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1">
+            <div id="progress-fill" class="progress-fill" style="width: 5%;"></div>
+          </div>
+          <div id="q-dots" class="q-dots" aria-label="Navigation rapide entre questions"></div>
+        </div>
+
+        <article class="question-card">
+          <h2 id="q-title" class="q-title"></h2>
+          <p id="q-context" class="q-context"></p>
+          <div id="options-list" class="options-list" role="radiogroup" aria-labelledby="q-title"></div>
+
+          <div class="quiz-nav">
+            <button id="btn-prev" class="btn btn-secondary" type="button">← Précédent</button>
+            <div class="quiz-nav-hint">Raccourcis clavier : touches 1 à 5</div>
+            <button id="btn-next" class="btn btn-primary" type="button" disabled>Suivant →</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Vue Résultats -->
+      <section id="view-results" class="view hidden">
+        <div id="shared-banner" class="shared-banner hidden">
+          <span>Résultat consulté via un permalink partagé.</span>
+          <button id="btn-take-own" class="btn btn-sm btn-primary" type="button">Faire le test moi-même</button>
+        </div>
+
+        <div class="result-hero">
+          <div class="result-main">
+            <div class="eyebrow">Candidat le plus proche de vos réponses</div>
+            <div class="candidate-header">
+              <div id="res-avatar" class="candidate-avatar" aria-hidden="true"></div>
+              <div>
+                <h1 id="res-name" class="candidate-name"></h1>
+                <div id="res-party" class="candidate-party"></div>
+              </div>
+            </div>
+            <p id="res-summary" class="candidate-summary"></p>
+            <div id="res-pillars" class="pillars-list"></div>
+            <p id="res-source" class="source-note"></p>
+          </div>
+
+          <div class="result-chart-panel">
+            <div class="panel-header">
+              <h3>Profil thématique (6 axes)</h3>
+              <div class="legend">
+                <span class="legend-item"><i class="swatch swatch-user"></i> Vos réponses</span>
+                <span class="legend-item"><i class="swatch swatch-cand"></i> <span id="legend-cand-name">Candidat</span></span>
+              </div>
+            </div>
+            <div id="radar-container" class="radar-container"></div>
+          </div>
+        </div>
+
+        <!-- Permalink de partage -->
+        <div class="share-card">
+          <div>
+            <h3>Partager ce résultat via permalink</h3>
+            <p>Ce lien encode uniquement les 20 choix du questionnaire. Le destinataire devra saisir le mot de passe d'accès pour l'ouvrir.</p>
+          </div>
+          <div class="share-controls">
+            <input id="permalink-input" type="text" readonly aria-label="Lien permanent du résultat" />
+            <button id="btn-copy-link" class="btn btn-primary" type="button">Copier le lien</button>
+          </div>
+          <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
+        </div>
+
+        <!-- Comparateur avec les autres candidats -->
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Comparer avec l'ensemble des profils 2027</h3>
+              <p>Cliquez sur une personnalité pour superposer son profil sur le graphique radar et consulter ses orientations documentées.</p>
+            </div>
+            <div class="result-actions-inline">
+              <button id="btn-edit-answers" class="btn btn-secondary btn-sm" type="button">Modifier mes réponses</button>
+              <button id="btn-restart" class="btn btn-ghost btn-sm" type="button">Recommencer</button>
+            </div>
+          </div>
+          <div id="candidates-grid" class="candidates-grid"></div>
+        </div>
+
+        <!-- Détail des 20 réponses -->
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Récapitulatif des 20 réponses</h3>
+              <p>Retrouvez l'ensemble des options sélectionnées pour ce résultat.</p>
+            </div>
+            <button id="btn-toggle-answers" class="btn btn-secondary btn-sm" type="button">Afficher le détail</button>
+          </div>
+          <div id="answers-breakdown" class="answers-breakdown hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modale Sources & Méthodologie -->
+    <div id="modal-methodology" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">Sources &amp; Méthodologie</h2>
+          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Fermer">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            <strong>Modèle multi-dimensionnel :</strong> Chaque réponse aux 20 questions positionne votre profil sur 6 axes politiques indépendants (<em>Économie &amp; Fiscalité</em>, <em>Modèle social &amp; Travail</em>, <em>Écologie &amp; Énergie</em>, <em>Sécurité &amp; Immigration</em>, <em>Union européenne</em>, <em>Institutions</em>) sur une échelle normalisée de -2 à +2. Le candidat affiché est celui dont la distance mathématique (distance euclidienne sur les 6 axes) est la plus faible par rapport à votre vecteur de réponses.
+          </p>
+          <p>
+            <strong>Sources publiques (situation à fin 2026) :</strong> Les synthèses de positionnement des personnalités déclarées ou pressenties pour 2027 s'appuient sur les dossiers publics de <em>LCP</em>, <em>Public Sénat</em>, <em>ÉlyséeScope</em>, <em>Poligraph</em>, <em>iFRAP</em>, <em>Votons-2027</em>, ainsi que les déclarations programmatiques des mouvements concernés.
+          </p>
+          <p>
+            <strong>Neutralité :</strong> Cette application ne classe ni ne note les candidats ; elle vise uniquement à faciliter la comparaison thématique des propositions publiques.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
