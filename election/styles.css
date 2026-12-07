@@ -823,6 +823,13 @@ html, body {
   color: var(--text-muted);
 }
 
+.cand-tile-family {
+  font-size: 0.72rem;
+  color: var(--navy-soft);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
 .cand-tile-badge {
   display: inline-block;
   margin-top: 6px;

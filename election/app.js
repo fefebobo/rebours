@@ -332,9 +332,10 @@
 
   // --- SVG Radar Chart ---
   function renderRadarChart(userAxes, candidate) {
-    const size = 340;
-    const cx = size / 2;
-    const cy = size / 2;
+    const width = 410;
+    const height = 360;
+    const cx = width / 2;
+    const cy = height / 2 + 6;
     const maxR = 104;
     const n = AXES.length;
 
@@ -388,7 +389,7 @@
     });
 
     radarContainer.innerHTML = `
-      <svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width: 340px; height: auto;" role="img" aria-label="Graphique radar des 6 axes politiques">
+      <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width: 410px; height: auto;" role="img" aria-label="Graphique radar des ${n} axes politiques">
         ${gridSvg}
         ${axesSvg}
         <polygon points="${candPoly}" fill="rgba(198, 40, 40, 0.16)" stroke="#c62828" stroke-width="2" />
@@ -461,6 +462,7 @@
           <span class="cand-tile-name">${candidate.name}</span>
         </div>
         <div class="cand-tile-party">${candidate.party}</div>
+        <div class="cand-tile-family">${candidate.family}</div>
         ${isClosest ? `<span class="cand-tile-badge">Profil le plus proche</span>` : ""}
       `;
 
