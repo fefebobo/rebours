@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nonno Luigi-san — Escape Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Écran d'accueil -->
+  <div id="intro-screen" class="overlay-screen active">
+    <div class="intro-card">
+      <div class="intro-badges">
+        <span class="badge italia">🇮🇹 Parme</span>
+        <span class="badge">🧀 Parmigiano</span>
+        <span class="badge">🍨 Gelato</span>
+        <span class="badge japan">🇯🇵 Kyoto</span>
+      </div>
+      <h1>Nonno Luigi-san</h1>
+      <h2>Escape Game : Parme &amp; Kyoto</h2>
+      <p class="intro-story">
+        Vous êtes maître-artisan glacier à <strong>Parme</strong>. Votre mentor, le Nonno Luigi,
+        a mis au point le légendaire <em>Gelato au Parmigiano Reggiano 36 mois</em>, sublimé par
+        un ingrédient secret rapporté de <strong>Kyoto</strong>.
+      </p>
+      <p class="intro-story">
+        Un syndicat rival a verrouillé son atelier et coupé le courant des congélateurs !
+        Vous avez <strong>60 minutes</strong> pour retrouver la recette, turbiner le gelato parfait
+        et déverrouiller la porte de sortie avant que tout ne fonde.
+      </p>
+      <div class="rules-box">
+        <h3>Comment jouer</h3>
+        <ul>
+          <li><span class="dot grey"></span> <strong>Cartes Grises (Lieux &amp; Indices) :</strong> Fouillez les illustrations pour repérer les <strong>numéros cachés</strong> et prenez les cartes correspondantes.</li>
+          <li><span class="dot blue"></span> + <span class="dot red"></span> <strong>Bleue + Rouge (Combiner) :</strong> Additionnez leurs numéros pour révéler une nouvelle carte !</li>
+          <li><span class="dot green"></span> <strong>Cartes Vertes (Machine) :</strong> Réglez les paramètres de la machine grâce aux indices trouvés.</li>
+          <li><span class="dot yellow"></span> <strong>Cartes Jaunes (Code) :</strong> Entrez un code à 4 chiffres pour déverrouiller le mécanisme.</li>
+        </ul>
+      </div>
+      <button id="start-game-btn" class="btn-primary btn-large">
+        Démarrer la mission (60:00)
+      </button>
+    </div>
+  </div>
+
+  <!-- Application Compagnon (Top Bar) -->
+  <header class="companion-bar">
+    <div class="brand">
+      <span class="brand-logo">Nonno Luigi-san</span>
+      <span class="brand-sub">Escape Game</span>
+    </div>
+
+    <div class="timer-box" id="timer-box" title="Temps restant">
+      <span class="timer-icon">⏱️</span>
+      <span id="timer-display">60:00</span>
+      <span id="penalty-flash" class="penalty-flash hidden">-1:00</span>
+    </div>
+
+    <div class="companion-actions">
+      <div class="action-group">
+        <input type="number" id="draw-card-input" placeholder="N° carte" min="1" max="99" aria-label="Numéro de carte à prendre" />
+        <button id="draw-card-btn" class="btn-secondary">Prendre</button>
+      </div>
+
+      <button id="open-combine-btn" class="btn-combine" title="Combiner une carte Bleue et une carte Rouge">
+        🔵 + 🔴 Combiner
+      </button>
+
+      <button id="open-hint-btn" class="btn-hint" title="Demander un indice">
+        💡 Indice (<span id="hints-count">0</span>)
+      </button>
+
+      <button id="toggle-discard-btn" class="btn-ghost" title="Voir les cartes défaussées">
+        🗂️ Défausse (<span id="discard-count">0</span>)
+      </button>
+
+      <button id="toggle-sound-btn" class="btn-ghost" title="Activer/Couper le son">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Table de jeu principale -->
+  <main class="game-table">
+    <div id="cards-grid" class="cards-grid"></div>
+  </main>
+
+  <!-- Modal Zoom / Inspection de Carte -->
+  <div id="inspect-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-large">
+      <button class="modal-close" data-close="inspect-modal">&times;</button>
+      <div id="inspect-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Combiner (Bleue + Rouge) -->
+  <div id="combine-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close="combine-modal">&times;</button>
+      <h3>🔵 + 🔴 Combiner deux cartes</h3>
+      <p class="modal-desc">Sélectionnez une carte <strong>Bleue</strong> et une carte <strong>Rouge</strong> (ou saisissez leurs numéros). Attention : une mauvaise combinaison coûte <strong>1 minute</strong> !</p>
+      <div class="combine-selectors">
+        <div class="combine-slot blue-slot">
+          <label for="combine-blue-select">Carte Bleue</label>
+          <select id="combine-blue-select"></select>
+        </div>
+        <div class="combine-plus">+</div>
+        <div class="combine-slot red-slot">
+          <label for="combine-red-select">Carte Rouge</label>
+          <select id="combine-red-select"></select>
+        </div>
+      </div>
+      <div class="combine-preview" id="combine-preview">Total : —</div>
+      <button id="confirm-combine-btn" class="btn-primary">Valider la combinaison</button>
+    </div>
+  </div>
+
+  <!-- Modal Code Jaune -->
+  <div id="code-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close="code-modal">&times;</button>
+      <h3>🟡 Digicode (Carte <span id="code-card-num"></span>)</h3>
+      <p class="modal-desc" id="code-modal-desc">Entrez le code à 4 chiffres. Une erreur coûte <strong>1 minute</strong>.</p>
+      <div class="code-display" id="code-display">_ _ _ _</div>
+      <div class="keypad">
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key key-clear" data-key="clear">C</button>
+        <button class="key" data-key="0">0</button>
+        <button class="key key-enter" data-key="enter">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Machine Verte -->
+  <div id="machine-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close="machine-modal">&times;</button>
+      <h3>🟢 Turbine Gelato-Matic (Carte 33)</h3>
+      <p class="modal-desc">Réglez les 3 paramètres pour turbiner le Gelato Parmigiano-Matcha parfait. Une erreur coûte <strong>1 minute</strong>.</p>
+
+      <div class="machine-panel">
+        <div class="machine-control">
+          <label for="machine-temp">❄️ Température (°C) : <strong id="machine-temp-val">-10°C</strong></label>
+          <input type="range" id="machine-temp" min="-25" max="0" value="-10" step="1" />
+        </div>
+
+        <div class="machine-control">
+          <label>🌀 Vitesse de rotation</label>
+          <div class="speed-buttons">
+            <button type="button" class="speed-btn" data-speed="1">1 (Très lente)</button>
+            <button type="button" class="speed-btn active" data-speed="2">2 (Lente)</button>
+            <button type="button" class="speed-btn" data-speed="3">3 (Rapide)</button>
+            <button type="button" class="speed-btn" data-speed="4">4 (Turbo)</button>
+          </div>
+        </div>
+
+        <div class="machine-control">
+          <label for="machine-time">⏳ Durée de turbinage (min) : <strong id="machine-time-val">10 min</strong></label>
+          <input type="range" id="machine-time" min="5" max="30" value="10" step="1" />
+        </div>
+      </div>
+
+      <button id="run-machine-btn" class="btn-primary">Lancer le turbinage !</button>
+    </div>
+  </div>
+
+  <!-- Modal Indice -->
+  <div id="hint-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close="hint-modal">&times;</button>
+      <h3>💡 Demander un indice</h3>
+      <p class="modal-desc">Choisissez une carte active pour obtenir un coup de pouce (sans pénalité de temps, mais comptabilisé dans votre score final).</p>
+      <div id="hint-card-list" class="hint-card-list"></div>
+      <div id="hint-output" class="hint-output hidden"></div>
+    </div>
+  </div>
+
+  <!-- Modal Défausse -->
+  <div id="discard-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" data-close="discard-modal">&times;</button>
+      <h3>🗂️ Cartes défaussées</h3>
+      <div id="discard-list" class="discard-list"></div>
+    </div>
+  </div>
+
+  <!-- Écran de Fin (Victoire / Temps écoulé) -->
+  <div id="end-screen" class="overlay-screen hidden">
+    <div class="intro-card end-card">
+      <div id="end-stars" class="end-stars">⭐⭐⭐⭐⭐</div>
+      <h1 id="end-title">BRAVO !</h1>
+      <p id="end-subtitle"></p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Temps restant</span>
+          <span class="stat-value" id="stat-time">--:--</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Pénalités</span>
+          <span class="stat-value" id="stat-penalties">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Indices utilisés</span>
+          <span class="stat-value" id="stat-hints">0</span>
+        </div>
+      </div>
+      <button id="restart-btn" class="btn-primary btn-large">Rejouer la partie</button>
+    </div>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
