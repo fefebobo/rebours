@@ -1,1 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seb — Le QG Politique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Écran de verrouillage -->
+  <div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="lock-badge">ACCÈS RESTREINT • QG</div>
+      <div class="lock-avatar" aria-hidden="true">S</div>
+      <h1 id="lock-title" class="lock-title">Parler avec Seb</h1>
+      <p class="lock-subtitle">
+        Entre le mot de passe pour accéder à la discussion avec Sébastien.
+      </p>
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="password-input"
+            class="password-input"
+            placeholder="Mot de passe..."
+            aria-label="Mot de passe"
+            autofocus
+            required
+          >
+          <button
+            type="button"
+            id="toggle-password"
+            class="toggle-password"
+            aria-label="Afficher ou masquer le mot de passe"
+            title="Afficher / masquer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p id="lock-error" class="lock-error" role="alert" aria-live="polite"></p>
+        <button type="submit" class="unlock-btn">Entrer dans le QG</button>
+      </form>
+      <p class="lock-footnote">Simulation conversationnelle • Inspirée des propositions de Philippe Poutou</p>
+    </div>
+  </div>
 
+  <!-- Application principale -->
+  <div id="app" class="app hidden">
+    <!-- Barre latérale des thèmes -->
+    <aside id="sidebar" class="sidebar" aria-label="Sujets politiques">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-avatar">S</div>
+          <div>
+            <div class="brand-name">Sébastien <span class="status-dot" title="En ligne"></span></div>
+            <div class="brand-role">Anticapitaliste • Inspiré par Poutou</div>
+          </div>
+        </div>
+        <button id="close-sidebar" class="icon-btn mobile-only" aria-label="Fermer le menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-intro">
+        « Nos vies valent plus que leurs profits. » Pose une question à Seb ou clique sur un sujet pour voir comment il répondrait.
+      </div>
+
+      <div class="topics-section">
+        <div class="topics-label">Sujets politiques</div>
+        <div id="topic-list" class="topic-list">
+          <!-- Rempli dynamiquement par app.js -->
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="new-chat-btn" class="secondary-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          Nouvelle discussion
+        </button>
+        <button id="lock-app-btn" class="ghost-btn" title="Verrouiller l'application">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Verrouiller
+        </button>
+      </div>
+    </aside>
+
+    <!-- Zone de discussion -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button id="open-sidebar" class="icon-btn mobile-only" aria-label="Ouvrir les sujets">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="chat-peer">
+            <span class="chat-peer-name">Seb</span>
+            <span id="typing-header-status" class="chat-peer-status">En ligne • prêt à débattre</span>
+          </div>
+        </div>
+        <div class="chat-header-right">
+          <span class="badge-poutou">Ligne Poutou / NPA</span>
+        </div>
+      </header>
+
+      <div id="messages" class="messages" role="log" aria-live="polite">
+        <!-- Messages injectés ici -->
+      </div>
+
+      <div id="quick-suggestions" class="quick-suggestions">
+        <!-- Suggestions rapides injectées ici -->
+      </div>
+
+      <form id="chat-form" class="chat-input-bar">
+        <textarea
+          id="user-input"
+          class="chat-input"
+          placeholder="Pose une question à Seb (ex: Tu penses quoi des retraites ? Et comment on finance ça ?)..."
+          rows="1"
+          aria-label="Message à Seb"
+        ></textarea>
+        <button type="submit" id="send-btn" class="send-btn" aria-label="Envoyer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+  <script src="seb-brain.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
