@@ -1,1 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agnès fout le zbeul — Le Jeu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud" id="hud">
+      <div class="hud-left">
+        <span class="game-badge">🔥 AGNÈS FOUT LE ZBEUL</span>
+        <span class="step-pill" id="step-pill">Accueil</span>
+      </div>
+      <div class="hud-center">
+        <div class="meter-wrap" title="Niveau de Zbeul">
+          <span class="meter-label">ZBEUL</span>
+          <div class="meter-bar">
+            <div class="meter-fill" id="zbeul-fill" style="width: 0%"></div>
+          </div>
+          <span class="meter-val" id="zbeul-val">0%</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-checklist" class="icon-btn" title="Voir la checklist">📋 Étapes</button>
+        <button id="btn-mute" class="icon-btn" title="Son activé/désactivé">🔊</button>
+      </div>
+    </header>
 
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="580"></canvas>
+
+      <!-- Overlay UI for interactive dialogs, choices, and buttons -->
+      <div id="ui-overlay" class="ui-overlay"></div>
+
+      <!-- Checklist drawer -->
+      <aside id="checklist-panel" class="checklist-panel hidden">
+        <h3>📝 Comment ne pas reprendre le boulot en janvier</h3>
+        <ul id="checklist-items">
+          <li data-step="1">⬜ Étape 1 : Venir bosser entre Noël et jour de l'an</li>
+          <li data-step="2">⬜ Étape 2 : Attendre que la collègue parte en congés &amp; vérifier que personne ne revienne avant lundi</li>
+          <li data-step="3">⬜ Étape 3 : Utiliser le broyeur pour détruire des papiers imprimés inutilement</li>
+          <li data-step="4">⬜ Étape 4 : Voir de la fumée qui pue sortir du broyeur</li>
+        </ul>
+        <button id="btn-close-checklist" class="btn-secondary">Fermer</button>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar" id="bottom-bar">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="speaker-tag" id="speaker-tag">Narration</div>
+        <p id="dialogue-text">Bienvenue dans les bureaux déserts de la fin décembre...</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
