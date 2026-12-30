@@ -1,1 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1d0912" />
+  <title>Dorothée 2027 — La Machine à Slogans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Rose petal / confetti canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="avatar-ring">
+          <img
+            src="assets/dorothee.jpg"
+            alt="Dorothée aux cheveux longs avec une rose rouge dans les cheveux"
+            class="avatar-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="avatar-fallback" aria-hidden="true">🌹</div>
+          <span class="rose-pin" aria-hidden="true">🌹</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-eyebrow">Édition Spéciale 2027</span>
+          <h1>Dorothée <span class="gold-text">Slogans</span></h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-favorites" class="icon-btn" aria-label="Slogans favoris" title="Mes slogans">
+          <span>🌹</span>
+          <span id="fav-badge" class="badge hidden">0</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="Paramètres" title="Paramètres">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Theme & Official Slogan Pill -->
+    <div class="status-strip">
+      <button id="btn-theme-pill" class="theme-pill" type="button">
+        <span id="active-theme-icon">💼</span>
+        <span id="active-theme-label">Thème : Corporate</span>
+        <span class="pill-chevron">▾</span>
+      </button>
+      <div id="sound-indicator" class="sound-chip" role="button" tabindex="0" aria-label="Activer ou couper le son">
+        🔊 Son
+      </div>
+    </div>
+
+    <!-- Main Slot Machine Card -->
+    <main class="machine-container">
+      <!-- Slogan Live Preview -->
+      <section class="slogan-display" aria-live="polite">
+        <div class="slogan-display-label">
+          <span>✨ Slogan généré pour 2027</span>
+          <button id="btn-copy-inline" class="mini-copy-btn" type="button" title="Copier le slogan">
+            📋 Copier
+          </button>
+        </div>
+        <p id="slogan-preview" class="slogan-text">
+          “2027, briller avec du café”
+        </p>
+      </section>
+
+      <!-- 5-Word Slot Machine -->
+      <section class="slot-machine" aria-label="Machine à sous à 5 mots">
+        <div class="machine-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="reels-grid">
+          <!-- Reel 1 -->
+          <div class="reel-card" data-reel="0">
+            <div class="reel-header">
+              <span class="reel-num">Mot 1</span>
+              <button class="lock-btn" type="button" data-lock="0" aria-label="Verrouiller mot 1" title="Verrouiller">🔓</button>
+            </div>
+            <div class="reel-window">
+              <div class="reel-strip" id="reel-strip-0">
+                <span class="reel-word">2027,</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 2 -->
+          <div class="reel-card" data-reel="1">
+            <div class="reel-header">
+              <span class="reel-num">Mot 2</span>
+              <button class="lock-btn" type="button" data-lock="1" aria-label="Verrouiller mot 2" title="Verrouiller">🔓</button>
+            </div>
+            <div class="reel-window">
+              <div class="reel-strip" id="reel-strip-1">
+                <span class="reel-word">briller</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 3 -->
+          <div class="reel-card" data-reel="2">
+            <div class="reel-header">
+              <span class="reel-num">Mot 3</span>
+              <button class="lock-btn" type="button" data-lock="2" aria-label="Verrouiller mot 3" title="Verrouiller">🔓</button>
+            </div>
+            <div class="reel-window">
+              <div class="reel-strip" id="reel-strip-2">
+                <span class="reel-word">avec</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 4 -->
+          <div class="reel-card" data-reel="3">
+            <div class="reel-header">
+              <span class="reel-num">Mot 4</span>
+              <button class="lock-btn" type="button" data-lock="3" aria-label="Verrouiller mot 4" title="Verrouiller">🔓</button>
+            </div>
+            <div class="reel-window">
+              <div class="reel-strip" id="reel-strip-3">
+                <span class="reel-word">du</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reel 5 (Customizable!) -->
+          <div class="reel-card reel-custom" data-reel="4">
+            <div class="reel-header">
+              <span class="reel-num">Mot 5 <span class="perso-tag">Perso ✨</span></span>
+              <div class="reel-5-actions">
+                <button id="btn-edit-word5" class="edit-5-btn" type="button" aria-label="Personnaliser le 5ème mot" title="Personnaliser le 5ème mot">✏️</button>
+                <button class="lock-btn" type="button" data-lock="4" aria-label="Verrouiller mot 5" title="Verrouiller">🔓</button>
+              </div>
+            </div>
+            <div class="reel-window" id="reel-5-tap" title="Touchez pour personnaliser le 5ème mot">
+              <div class="reel-strip" id="reel-strip-4">
+                <span class="reel-word">café</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="machine-hint">
+          💡 Touchez 🔒 pour figer un mot, ou ✏️ sur le <strong>5ème mot</strong> pour écrire le vôtre !
+        </p>
+      </section>
+
+      <!-- Action Buttons -->
+      <div class="controls-bar">
+        <button id="btn-spin" class="btn-spin" type="button">
+          <span class="spin-icon">🎰</span>
+          <span>LANCER LA MACHINE</span>
+        </button>
+
+        <button id="btn-choose" class="btn-choose" type="button">
+          <span>🌹</span>
+          <span>CHOISIR POUR 2027</span>
+        </button>
+      </div>
+
+      <!-- Crowned 2027 Slogan Banner (shown once chosen) -->
+      <section id="crowned-banner" class="crowned-banner hidden">
+        <div class="crowned-badge">👑 Slogan Officiel de Dorothée pour 2027</div>
+        <p id="crowned-text" class="crowned-text"></p>
+        <div class="crowned-actions">
+          <button id="btn-share-crowned" class="btn-secondary-sm" type="button">📤 Partager</button>
+          <button id="btn-copy-crowned" class="btn-secondary-sm" type="button">📋 Copier</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Bottom Sheet / Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="settings-title">⚙️ Paramètres du Slogan</h2>
+        <button class="close-btn" data-close="settings-modal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="setting-group">
+          <h3>🎭 Ambiance & Thème des mots</h3>
+          <p class="setting-desc">Choisissez le style d'humour de la machine à sous :</p>
+          <div id="theme-grid" class="theme-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>✏️ 5ème mot personnalisé</h3>
+          <p class="setting-desc">Imposez votre propre mot final (prénom, passion, private joke...) :</p>
+          <div class="custom-word-row">
+            <input
+              id="input-custom-word"
+              type="text"
+              maxlength="24"
+              placeholder="Ex : rosé, patron, paillettes..."
+              autocomplete="off"
+            />
+            <button id="btn-apply-custom" class="btn-apply" type="button">Fixer</button>
+          </div>
+          <div class="preset-chips" id="preset-chips">
+            <!-- Populated by JS -->
+          </div>
+          <button id="btn-clear-custom" class="btn-text-link hidden" type="button">
+            🔓 Remettre le 5ème mot en aléatoire
+          </button>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <h3>🔊 Effets sonores</h3>
+            <p class="setting-desc">Bruits de machine à sous et carillon</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-sound" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Custom Word 5 Modal -->
+  <div id="custom5-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom5-title">
+    <div class="modal-sheet modal-compact">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="custom5-title">✨ Personnaliser le 5ème mot</h2>
+        <button class="close-btn" data-close="custom5-modal" aria-label="Fermer">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p class="setting-desc">Écrivez le mot qui clôturera vos slogans 2027. Il restera verrouillé pendant que les 4 autres rouleaux tournent !</p>
+        <div class="custom-word-row">
+          <input
+            id="modal-input-word5"
+            type="text"
+            maxlength="24"
+            placeholder="Votre mot magique..."
+            autocomplete="off"
+          />
+          <button id="modal-btn-save5" class="btn-apply" type="button">Valider</button>
+        </div>
+        <div class="preset-chips" id="modal-preset-chips"></div>
+        <button id="modal-btn-random5" class="btn-text-link" type="button">
+          🎲 Laisser le hasard choisir (déverrouiller)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites / History Modal -->
+  <div id="favorites-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="favorites-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="favorites-title">🌹 Slogans de Dorothée</h2>
+        <button class="close-btn" data-close="favorites-modal" aria-label="Fermer">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="favorites-list" class="favorites-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
