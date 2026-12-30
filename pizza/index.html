@@ -1,1 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#008C45" />
+  <title>Carlotta à Rome — La Quête de la Pizza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Decorative Italian Trattoria Awning -->
+    <div class="awning" aria-hidden="true"></div>
 
+    <!-- Roman Skyline Background -->
+    <div class="rome-skyline" aria-hidden="true">
+      <svg viewBox="0 0 400 110" preserveAspectRatio="none" class="skyline-svg">
+        <!-- Warm Roman sun -->
+        <circle cx="330" cy="34" r="22" fill="#FDE68A" opacity="0.7" />
+        <!-- Cypress trees -->
+        <path d="M24 110 Q28 55 32 45 Q36 55 40 110 Z" fill="#15803D" opacity="0.22" />
+        <path d="M366 110 Q371 48 376 38 Q381 48 386 110 Z" fill="#15803D" opacity="0.22" />
+        <!-- St. Peter's Dome silhouette -->
+        <path d="M65 110 L65 82 Q65 55 92 52 L92 44 L96 44 L96 52 Q123 55 123 82 L123 110 Z" fill="#B45309" opacity="0.14" />
+        <!-- Colosseum silhouette -->
+        <path d="M180 110 L180 54 L285 62 L285 110 Z" fill="#B45309" opacity="0.16" />
+        <rect x="192" y="68" width="12" height="18" rx="6" fill="#FFF8E7" opacity="0.65" />
+        <rect x="214" y="69" width="12" height="18" rx="6" fill="#FFF8E7" opacity="0.65" />
+        <rect x="236" y="71" width="12" height="17" rx="6" fill="#FFF8E7" opacity="0.65" />
+        <rect x="258" y="72" width="12" height="16" rx="6" fill="#FFF8E7" opacity="0.65" />
+      </svg>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="flag-dot green"></span>
+        <span class="flag-dot white"></span>
+        <span class="flag-dot red"></span>
+        <span class="brand-title">Carlotta à Rome</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-menu" class="icon-btn" title="Carte des Pizzas" aria-label="Carte des Pizzas">🍕</button>
+        <button id="btn-sound" class="icon-btn" title="Son" aria-label="Activer ou couper le son">🔊</button>
+      </div>
+    </header>
+
+    <!-- START SCREEN -->
+    <main id="screen-start" class="screen active">
+      <div class="start-card">
+        <div class="carlotta-hero" id="hero-avatar"></div>
+        <div class="tricolor-ribbon">
+          <span></span><span></span><span></span>
+        </div>
+        <h1>La Quête de la<br />Pizza Romaine</h1>
+        <p class="subtitle">
+          Aide <strong>Carlotta</strong> à choisir la bonne pizza dans les quartiers de Rome selon les ingrédients demandés !
+        </p>
+
+        <div class="mode-selector" role="group" aria-label="Mode de jeu">
+          <button class="mode-btn selected" data-mode="balade">
+            <span class="mode-emoji">🛵</span>
+            <span class="mode-name">Balade à Rome</span>
+            <span class="mode-desc">3 cœurs • Difficulté progressive</span>
+          </button>
+          <button class="mode-btn" data-mode="chrono">
+            <span class="mode-emoji">⏱️</span>
+            <span class="mode-name">Service Express</span>
+            <span class="mode-desc">60 secondes • Score max</span>
+          </button>
+        </div>
+
+        <button id="btn-start" class="btn-primary">
+          <span>Andiamo ! Jouer</span>
+          <span class="btn-arrow">➔</span>
+        </button>
+
+        <div class="best-score-badge" id="start-best-score">
+          🏆 Record : <span id="best-score-val">0</span> pts
+        </div>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main id="screen-game" class="screen">
+      <!-- Status Bar -->
+      <section class="hud-strip">
+        <div class="hud-item">
+          <span class="hud-label">Quartier</span>
+          <span id="hud-district" class="hud-value district-badge">Trastevere</span>
+        </div>
+        <div class="hud-item center">
+          <span class="hud-label" id="hud-vital-label">Vies</span>
+          <span id="hud-vital" class="hud-value">❤️❤️❤️</span>
+        </div>
+        <div class="hud-item right">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value score-val">0</span>
+        </div>
+      </section>
+
+      <!-- Timer Progress Bar (for Chrono mode or round bonus) -->
+      <div class="timer-track" id="timer-track">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+
+      <!-- Carlotta Order Bubble -->
+      <section class="order-card">
+        <div class="carlotta-mini" id="game-avatar"></div>
+        <div class="order-content">
+          <div class="order-header">
+            <span class="order-speaker">Carlotta demande :</span>
+            <span id="combo-badge" class="combo-badge hidden">x2 🔥</span>
+          </div>
+          <p id="order-text" class="order-text">Une pizza avec...</p>
+          <div id="ingredient-chips" class="ingredient-chips"></div>
+        </div>
+      </section>
+
+      <!-- Pizza Choices Grid -->
+      <section id="pizza-grid" class="pizza-grid" aria-label="Choix de pizzas"></section>
+
+      <!-- Feedback Toast -->
+      <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite"></div>
+    </main>
+
+    <!-- GAME OVER SCREEN -->
+    <main id="screen-gameover" class="screen">
+      <div class="gameover-card">
+        <div class="carlotta-hero small" id="gameover-avatar"></div>
+        <div class="tricolor-ribbon">
+          <span></span><span></span><span></span>
+        </div>
+        <h2 id="gameover-title">Bravissima !</h2>
+        <p id="gameover-rank" class="rank-pill">Reine de Trastevere</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-num" id="final-score">0</span>
+            <span class="stat-lbl">Points</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="final-pizzas">0</span>
+            <span class="stat-lbl">Pizzas</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="final-streak">0</span>
+            <span class="stat-lbl">Série Max</span>
+          </div>
+        </div>
+
+        <div class="shared-pizza-box" id="shared-pizza-box">
+          <div class="shared-pizza-svg" id="shared-pizza-svg"></div>
+          <div class="shared-pizza-info">
+            <span class="shared-badge">🍕 Partage Romain</span>
+            <h3 id="shared-pizza-name">Margherita</h3>
+            <p id="shared-pizza-text">Carlotta partage la meilleure pizza avec <strong>Seb</strong> et <strong>Fred</strong> !</p>
+            <div class="friends-pills">
+              <span class="friend-pill">👩🏻 Carlotta</span>
+              <span class="friend-pill">🧑🏻 Seb</span>
+              <span class="friend-pill">🧑🏽 Fred</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="new-record-msg" class="new-record hidden">🎉 Nouveau record personnel !</p>
+
+        <div class="gameover-actions">
+          <button id="btn-replay" class="btn-primary">
+            <span>Rejouer</span>
+            <span>🍕</span>
+          </button>
+          <button id="btn-home" class="btn-secondary">Menu Principal</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Checkered Trattoria Footer -->
+    <footer class="trattoria-footer" aria-hidden="true"></footer>
+  </div>
+
+  <!-- Pizza Menu / Encyclopedia Modal -->
+  <div id="modal-menu" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title">🇮🇹 La Carte de la Pizzeria</h3>
+        <button id="btn-close-modal" class="close-btn" aria-label="Fermer">✕</button>
+      </div>
+      <p class="modal-intro">Révise les recettes romaines pour aider Carlotta sans te tromper !</p>
+      <div id="menu-list" class="menu-list"></div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="game.js"></script>
+</body>
+</html>
