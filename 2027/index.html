@@ -1,1 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Réveillon Unlock! — Le Cartoon Interactif</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <span class="badge-title">UNLOCK! RÉVEILLON</span>
+        <div class="clock-box" id="clockBox">
+          <span class="clock-dot"></span>
+          <span id="clockDisplay">23:57</span>
+        </div>
+      </div>
 
+      <div class="hud-center">
+        <div class="mission-pill" id="missionText">
+          Résous les énigmes Unlock! avant 00h00 et garde Fred éveillé !
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill">
+          <span>🫧</span>
+          <strong id="bubblesScore">0/3</strong>
+        </div>
+        <div class="stat-pill">
+          <span>🔍</span>
+          <strong id="secretsScore">0/3</strong>
+        </div>
+        <div class="stat-pill">
+          <span>🧩</span>
+          <strong id="cluesDisplay">_ _ _</strong>
+        </div>
+        <div class="stat-pill fred-stat">
+          <span>😴 Fred:</span>
+          <div class="mini-bar"><div id="fredAwakeBar" style="width: 75%"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Comic Viewport -->
+    <main class="stage-wrapper">
+      <div class="comic-frame" id="comicFrame">
+        <!-- Dynamic Camera Badge -->
+        <div class="camera-tag" id="cameraTag">PLAN D'ENSEMBLE</div>
+
+        <!-- Love Actually TV Pip / Background Indicator -->
+        <div class="tv-toast hidden" id="tvToast">
+          📺 <strong>Love Actually :</strong> « HAHAHA ! »
+        </div>
+
+        <!-- Scene Container (rendered by JS) -->
+        <div class="scene-canvas" id="sceneCanvas"></div>
+
+        <!-- Interactive Overlay Controls per Camera -->
+        <div class="action-overlay" id="actionOverlay"></div>
+
+        <!-- Always-Visible Revealed Clues Board on Screen -->
+        <div class="clues-board" id="cluesBoard">
+          <span class="clue-chip locked" id="clueChip1">🫧 ???</span>
+          <span class="clue-chip locked" id="clueChip2">🔦 ???</span>
+          <span class="clue-chip locked" id="clueChip3">🍕 ???</span>
+        </div>
+      </div>
+
+      <!-- Camera Switcher (Champs / Contre-Champs) -->
+      <nav class="camera-bar" aria-label="Angles de caméra">
+        <button class="cam-btn active" data-cam="wide">
+          🎬 Plan d'ensemble
+        </button>
+        <button class="cam-btn" data-cam="charlotte">
+          🫧 Champ : Charlotte
+        </button>
+        <button class="cam-btn" data-cam="antoine">
+          📱 Champ : Antoine
+        </button>
+        <button class="cam-btn" data-cam="fred">
+          🍕 Contre-champ : Fred & Télé
+        </button>
+      </nav>
+    </main>
+
+    <!-- Bottom Comic Dialogue / Narrator Strip -->
+    <footer class="narrator-bar">
+      <p id="narratorText">
+        23h57. La table basse croule sous les victuailles. La situation est franchement bizarre...
+      </p>
+      <div class="footer-actions">
+        <button id="soundToggleBtn" class="small-btn" title="Activer/Couper les sons synthétiques">🔊 Son</button>
+        <button id="restartBtn" class="small-btn">↻ Recommencer</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Start / Orientation & Audio Unlock Overlay -->
+  <div id="startOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-badge">UNLOCK! RÉVEILLON</div>
+      <h2>Prêt pour le réveillon ?</h2>
+      <p class="landscape-tip" id="landscapeTip">
+        📱 <strong>Sur téléphone :</strong> passe en <strong>mode paysage</strong> pour profiter pleinement du cartoon !
+      </p>
+      <p class="modal-sub">
+        🎵 Musique d'ambiance romantique incluse (PC &amp; iPhone).
+      </p>
+      <button id="startGameBtn" class="comic-btn gold start-btn">
+        🎬 Commencer &amp; Activer la musique
+      </button>
+    </div>
+  </div>
+
+  <!-- Portrait Rotate Reminder (mobile portrait during gameplay) -->
+  <div id="rotateBanner" class="rotate-banner hidden">
+    <span>📱 Tourne ton écran en <strong>paysage</strong> pour mieux voir !</span>
+    <button id="dismissRotateBtn" class="small-btn">OK</button>
+  </div>
+
+  <!-- Midnight / Finale Overlay -->
+  <div id="confettiLayer" class="confetti-layer hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
