@@ -128,6 +128,12 @@
       title: "Intervention technique en extérieur sous la pluie",
       desc: "Un client exige une intervention urgente sur son installation… en plein air, alors qu'il tombe des cordes.",
     },
+    {
+      sender: "👔 RH • Charte Vestimentaire",
+      urgency: "Note officielle",
+      title: "Nouveau « Dress Code Télétravail » 2027",
+      desc: "Véridique : la direction vient d'envoyer un guide des tenues autorisées… même depuis ton propre salon.",
+    },
   ];
 
   const EXCUSES = [
@@ -445,6 +451,36 @@
       failCred: -19,
       successMsg: "L'audace paie ! On te demande juste de ramener des tapas pour le prochain séminaire.",
       failMsg: "Tu as oublié d'enlever ton fond d'écran flouté… on voit ton radiateur parisien derrière.",
+    },
+    {
+      id: "laundry_naked",
+      emoji: "🧺",
+      title: "« Ma femme est en vacances, pas de lessive »",
+      quote: "J'ai rien à me mettre, et la harassment policy interdit formellement de venir à poil au bureau.",
+      tag: "logistique",
+      baseChance: 0.66,
+      audacityCost: 12,
+      rewardCred: 8,
+      rewardComfort: 15,
+      rewardPts: 16,
+      failCred: -16,
+      successMsg: "Personne ne veut prendre de risque juridique avec la harassment policy. Tu restes en peignoir !",
+      failMsg: "La DRH te rappelle qu'il existe des laveries automatiques et des chemises à repasser soi-même.",
+    },
+    {
+      id: "dresscode_compliant",
+      emoji: "👕",
+      title: "« Mes t-shirts ne sont pas compliant »",
+      quote: "Vu le nouveau dress code télétravail reçu récemment, je protège l'image de marque en restant hors-ligne.",
+      tag: "corporate",
+      baseChance: 0.76,
+      audacityCost: 7,
+      rewardCred: 11,
+      rewardComfort: 13,
+      rewardPts: 15,
+      failCred: -12,
+      successMsg: "Utiliser leur propre dress code contre eux : du grand art corporate !",
+      failMsg: "On te répond qu'un polo d'entreprise taille XL t'attend à l'accueil.",
     },
   ];
 
