@@ -219,8 +219,22 @@ h1, h2, h3, h4, .game-title, .btn, .corp-stamp, .comic-pop {
   box-shadow: 2px 2px 0 #1e293b;
   padding: 4px 12px;
   border-radius: 999px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   transform: rotate(-1.5deg);
+}
+
+.credits-badge {
+  display: inline-block;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: #bbf7d0;
+  border: 2px solid #1e293b;
+  box-shadow: 2px 2px 0 #1e293b;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
 }
 
 .cartoon-hero-mini {
