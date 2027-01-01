@@ -386,6 +386,7 @@
     mode: "campaign",
     theme: "corporate",
     soundOn: true,
+    musicOn: true,
     round: 1,
     officeDays: 0,
     cred: 80,
@@ -399,43 +400,136 @@
     turnResolved: false,
   };
 
-  // Audio Synth (no external files)
+  // Audio Synth & Cartoon Music Sequencer (100% Web Audio, no external files)
   let audioCtx = null;
+  let musicTimer = null;
+  let musicStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNote(freq, duration, type = "triangle", volume = 0.14, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playBoing(freqStart, freqEnd, duration = 0.14, volume = 0.08) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function startMusic() {
+    if (!state.musicOn || musicTimer) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    // Quirky cartoon "Canapé Polka / Esquive Tiptoe" 32-step loop
+    const melody = [
+      523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+      440.00, 466.16, 493.88, 523.25, 587.33, 0, 392.00, 0,
+      659.25, 0, 783.99, 698.46, 659.25, 0, 523.25, 0,
+      587.33, 523.25, 493.88, 440.00, 392.00, 0, 523.25, 0,
+    ];
+    const bass = [
+      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      174.61, 0, 130.81, 0, 146.83, 0, 196.00, 0,
+      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      146.83, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+    ];
+
+    musicTimer = setInterval(() => {
+      if (!state.musicOn) return;
+      if (audioCtx && audioCtx.state === "suspended") return;
+
+      const step = musicStep % melody.length;
+      const m = melody[step];
+      const b = bass[step];
+
+      if (m > 0) {
+        // Alternate quirky square-ish staccato and bouncy triangle
+        playNote(m, 0.13, step % 4 === 2 ? "square" : "triangle", step % 4 === 2 ? 0.038 : 0.08);
+      }
+      if (b > 0) {
+        // Oom-pah tuba bass
+        playNote(b, 0.15, "sine", 0.11);
+      }
+      // Goofy cartoon "boing" accent at the end of every 16-step phrase
+      if (step === 15) playBoing(280, 560, 0.12, 0.06);
+      if (step === 31) playBoing(520, 260, 0.14, 0.06);
+
+      musicStep = (musicStep + 1) % melody.length;
+    }, 185);
+  }
+
+  function stopMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
   function playTone(type) {
     if (!state.soundOn) return;
     try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const ctx = ensureAudio();
+      if (!ctx) return;
 
-      const now = audioCtx.currentTime;
       if (type === "success") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
+        // Cheerful cartoon fanfare
+        playNote(523.25, 0.12, "triangle", 0.22, 0.0);
+        playNote(659.25, 0.12, "triangle", 0.22, 0.09);
+        playNote(783.99, 0.14, "triangle", 0.24, 0.18);
+        playNote(1046.5, 0.28, "triangle", 0.26, 0.27);
       } else if (type === "fail") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        // Classic cartoon trombone "wah-wah-waaah"
+        playNote(311.13, 0.18, "sawtooth", 0.16, 0.0);
+        playNote(293.66, 0.18, "sawtooth", 0.16, 0.19);
+        playNote(277.18, 0.18, "sawtooth", 0.16, 0.38);
+        playNote(261.63, 0.42, "sawtooth", 0.18, 0.57);
+      } else if (type === "cash") {
+        // Cha-ching!
+        playNote(987.77, 0.09, "sine", 0.2, 0.0);
+        playNote(1318.51, 0.24, "sine", 0.22, 0.08);
+      } else if (type === "victory") {
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, idx) => {
+          playNote(f, idx === 5 ? 0.45 : 0.14, "triangle", 0.24, idx * 0.11);
+        });
       } else {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(440, now);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
+        // Crisp cartoon bloop
+        playNote(580, 0.07, "sine", 0.16, 0);
       }
     } catch {
       // Ignore audio errors
@@ -802,7 +896,10 @@
   function endGame(won) {
     saveRunStats(won);
     showScreen("screen-end");
-    if (won) launchConfetti(50);
+    if (won) {
+      launchConfetti(50);
+      playTone("victory");
+    }
 
     const name = formatName(state.name);
     $("end-icon").textContent = won ? (state.officeDays === 0 ? "👑" : "🏆") : "🏢";
@@ -882,7 +979,7 @@
   function buyItem(item) {
     if (state.points < item.cost) return;
     state.points -= item.cost;
-    playTone("success");
+    playTone("cash");
 
     if (item.type === "audacity") state.audacity = clamp(state.audacity + item.value);
     else if (item.type === "cred") state.cred = clamp(state.cred + item.value);
@@ -1007,7 +1104,30 @@
 
     $("btn-generate-excuse").addEventListener("click", generateRandomExcuse);
 
+    // Unlock Web Audio on first user interaction
+    const unlockAudioOnce = () => {
+      ensureAudio();
+      if (state.musicOn) startMusic();
+      document.removeEventListener("pointerdown", unlockAudioOnce);
+      document.removeEventListener("keydown", unlockAudioOnce);
+    };
+    document.addEventListener("pointerdown", unlockAudioOnce);
+    document.addEventListener("keydown", unlockAudioOnce);
+
     // Topbar buttons
+    $("btn-music").addEventListener("click", () => {
+      state.musicOn = !state.musicOn;
+      $("btn-music").textContent = state.musicOn ? "🎵" : "🔇";
+      $("btn-music").style.opacity = state.musicOn ? "1" : "0.6";
+      if (state.musicOn) {
+        ensureAudio();
+        startMusic();
+        playTone("click");
+      } else {
+        stopMusic();
+      }
+    });
+
     $("btn-theme").addEventListener("click", () => {
       applyTheme(state.theme === "pyjama" ? "corporate" : "pyjama");
       playTone("click");
