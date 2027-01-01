@@ -29,6 +29,7 @@ const state = {
 // DOM Elements
 const sceneCanvas = document.getElementById('sceneCanvas');
 const actionOverlay = document.getElementById('actionOverlay');
+const actionSlot = document.getElementById('actionSlot');
 const cameraTag = document.getElementById('cameraTag');
 const clockDisplay = document.getElementById('clockDisplay');
 const clockBox = document.getElementById('clockBox');
@@ -598,7 +599,8 @@ function render() {
         ${svgFredericAntillean(785, 392, state.fredAwake < 25 ? 'sleeping' : 'drowsy')}
       </svg>
     `;
-    actionOverlay.innerHTML = `
+    actionOverlay.innerHTML = '';
+    actionSlot.innerHTML = `
       <div class="action-panel">
         <h3>🎬 Choisis ton angle !</h3>
         <p>Passe en <strong>champ / contre-champ</strong> pour souffler avec Charlotte, scanner les cartes avec Antoine ou réveiller Fred !</p>
@@ -629,7 +631,8 @@ function render() {
         ${state.isBlowing ? `<text x="455" y="175" font-size="34" font-weight="900" fill="#22d3ee" stroke="#141115" stroke-width="2">FFFOUUU !</text>` : ''}
       </svg>
     `;
-    actionOverlay.innerHTML = `
+    actionOverlay.innerHTML = '';
+    actionSlot.innerHTML = `
       <div class="action-panel">
         <h3>🫧 Souffle sur le téléphone !</h3>
         <p>Maintiens le bouton (ou <strong>Espace</strong>) jusqu'à ce que la bulle <strong>explose (💥)</strong> !</p>
@@ -685,7 +688,9 @@ function render() {
         <button class="scanner-card-btn ${state.secretsFound[2] ? 'found' : ''}" data-card="2" style="left:64.5%;top:66.5%;width:11.5%;height:26%;">
           ${state.secretsFound[2] ? state.secretCodes[2] : '📱 Scanner'}
         </button>
-        <div class="action-panel" style="top:14px;bottom:auto;right:14px;">
+      `;
+      actionSlot.innerHTML = `
+        <div class="action-panel">
           <h3>🔍 Images secrètes Unlock!</h3>
           <p>Clique sur les 3 cartes à jour posées sur la table basse pour révéler les indices cachés !</p>
         </div>
@@ -705,8 +710,9 @@ function render() {
         });
       });
     } else if (!state.antoineUvBlowDone) {
-      actionOverlay.innerHTML = `
-        <div class="action-panel" style="top:14px;bottom:auto;right:14px;">
+      actionOverlay.innerHTML = '';
+      actionSlot.innerHTML = `
+        <div class="action-panel">
           <span class="uv-glow-badge">🔦 LUMIÈRE NOIRE UV ACTIVE</span>
           <h3>💨 Souffle sous la lumière noire !</h3>
           <p>Maintiens le bouton (ou <strong>Espace</strong>) pour qu'Antoine souffle sur les cartes éclairées aux UV !</p>
@@ -718,8 +724,9 @@ function render() {
       `;
       bindAntoineBlowButton();
     } else {
-      actionOverlay.innerHTML = `
-        <div class="action-panel" style="top:14px;bottom:auto;right:14px;">
+      actionOverlay.innerHTML = '';
+      actionSlot.innerHTML = `
+        <div class="action-panel">
           <span class="uv-glow-badge">✅ MOT UV DÉCODÉ</span>
           <h3>🎉 « ANNEE » trouvé !</h3>
           <p>Antoine a décodé les cartes à la lumière noire et soufflé dessus !</p>
@@ -740,7 +747,8 @@ function render() {
         ` : ''}
       </svg>
     `;
-    actionOverlay.innerHTML = `
+    actionOverlay.innerHTML = '';
+    actionSlot.innerHTML = `
       <div class="action-panel">
         <h3>😴 Fred pique du nez !</h3>
         <p>Il mange de la pizza et des crevettes devant <em>Love Actually</em>. Garde-le éveillé jusqu'à minuit !</p>
@@ -789,6 +797,7 @@ function renderMidnightScene() {
     </svg>
   `;
   actionOverlay.innerHTML = '';
+  actionSlot.innerHTML = '';
 }
 
 function renderEpilogueScene() {
@@ -802,7 +811,8 @@ function renderEpilogueScene() {
       ${svgFredericAntillean(785, 392, 'sleeping')}
     </svg>
   `;
-  actionOverlay.innerHTML = `
+  actionOverlay.innerHTML = '';
+  actionSlot.innerHTML = `
     <div class="action-panel">
       <h3>🎉 Mission Réveillon accomplie !</h3>
       <p>00h01 : Charlotte et Antoine rejouent déjà à <strong>Unlock!</strong>. Fred s'est rendormi direct à côté de la table basse.</p>

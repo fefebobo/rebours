@@ -139,9 +139,34 @@ body {
 
 /* Main Comic Stage */
 .stage-wrapper {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.action-slot {
+  position: absolute;
+  bottom: 72px;
+  right: 14px;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.action-slot:empty {
+  display: none;
+}
+
+.action-panel {
+  background: rgba(255, 248, 235, 0.96);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 300px;
 }
 
 .comic-frame {
@@ -223,21 +248,6 @@ body {
 
 .action-overlay > * {
   pointer-events: auto;
-}
-
-.action-panel {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  background: rgba(255, 248, 235, 0.96);
-  border: 3px solid var(--ink);
-  box-shadow: var(--shadow);
-  border-radius: 14px;
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 300px;
 }
 
 .action-panel h3 {
@@ -581,57 +591,169 @@ body {
   display: none !important;
 }
 
-@media (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 932px) and (orientation: portrait) {
   .rotate-banner:not(.hidden) {
     display: flex;
   }
-}
-
-@media (max-width: 900px) and (orientation: landscape) {
-  #app {
-    gap: 6px;
-  }
   .hud {
-    padding: 4px 10px;
+    padding: 6px 8px;
+    gap: 5px;
+    justify-content: center;
   }
   .mission-pill {
     display: none;
   }
-  .comic-frame {
-    max-height: 64dvh;
-    width: auto;
+  .stat-pill {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+  }
+  .action-slot {
+    position: static;
+  }
+  .action-panel {
     max-width: 100%;
-    margin: 0 auto;
+    width: 100%;
+    padding: 8px 12px;
+  }
+  .camera-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
   }
   .cam-btn {
-    padding: 6px 6px;
-    font-size: 0.78rem;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+  .clues-board {
+    bottom: 6px;
+    left: 6px;
+    gap: 4px;
+  }
+  .clue-chip {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+  }
+  .camera-tag {
+    top: 6px;
+    left: 6px;
+    font-size: 0.68rem;
+    padding: 2px 7px;
   }
   .narrator-bar {
-    padding: 6px 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px 10px;
   }
   #narratorText {
     font-size: 0.8rem;
   }
 }
 
-@media (max-width: 720px) {
-  .camera-bar {
-    grid-template-columns: repeat(2, 1fr);
+/* iPhone 16 / Mobile Landscape (e.g. 852x393): 2-column layout, zero overlap */
+@media (max-width: 932px) and (orientation: landscape) {
+  body {
+    padding: 4px 8px;
+    align-items: flex-start;
+  }
+  #app {
+    gap: 4px;
   }
   .hud {
-    justify-content: center;
+    padding: 3px 8px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .badge-title {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+  }
+  .clock-box {
+    font-size: 0.95rem;
+    padding: 2px 6px;
+  }
+  .mission-pill {
+    display: none;
+  }
+  .stat-pill {
+    font-size: 0.7rem;
+    padding: 2px 5px;
+  }
+  .stage-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 235px;
+    grid-template-rows: auto auto;
+    gap: 6px;
+    align-items: start;
+  }
+  .comic-frame {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    max-height: calc(100dvh - 88px);
+    width: 100%;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+  .action-slot {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
   }
   .action-panel {
-    max-width: 220px;
-    padding: 7px 10px;
-    bottom: 8px;
-    right: 8px;
+    max-width: 100%;
+    width: 100%;
+    padding: 6px 8px;
+    gap: 5px;
+    border-radius: 10px;
+    box-shadow: 3px 3px 0 var(--ink);
   }
   .action-panel h3 {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
   .action-panel p {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+  }
+  .comic-btn {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+  .camera-bar {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+  .cam-btn {
+    padding: 6px 4px;
+    font-size: 0.7rem;
+    border-width: 2px;
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .camera-tag {
+    top: 6px;
+    left: 6px;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+  }
+  .clues-board {
+    bottom: 6px;
+    left: 6px;
+    gap: 4px;
+  }
+  .clue-chip {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-width: 2px;
+  }
+  .narrator-bar {
+    padding: 4px 8px;
+    border-radius: 8px;
+    border-width: 2px;
+  }
+  #narratorText {
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

@@ -58,7 +58,7 @@
         <!-- Scene Container (rendered by JS) -->
         <div class="scene-canvas" id="sceneCanvas"></div>
 
-        <!-- Interactive Overlay Controls per Camera -->
+        <!-- Interactive Overlay Controls per Camera (card hotspots) -->
         <div class="action-overlay" id="actionOverlay"></div>
 
         <!-- Always-Visible Revealed Clues Board on Screen -->
@@ -68,6 +68,9 @@
           <span class="clue-chip locked" id="clueChip3">🍕 ???</span>
         </div>
       </div>
+
+      <!-- Action Panel Slot (overlays on desktop, dedicated dock on mobile) -->
+      <div id="actionSlot" class="action-slot"></div>
 
       <!-- Camera Switcher (Champs / Contre-Champs) -->
       <nav class="camera-bar" aria-label="Angles de caméra">
