@@ -456,7 +456,7 @@
     const ctx = ensureAudio();
     if (!ctx) return;
 
-    // Quirky cartoon "Canapé Polka / Esquive Tiptoe" 32-step loop
+    // Warm, audible cartoon ambient soundtrack ("Canapé Lounge & Polka")
     const melody = [
       523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
       440.00, 466.16, 493.88, 523.25, 587.33, 0, 392.00, 0,
@@ -464,34 +464,49 @@
       587.33, 523.25, 493.88, 440.00, 392.00, 0, 523.25, 0,
     ];
     const bass = [
-      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
-      174.61, 0, 130.81, 0, 146.83, 0, 196.00, 0,
-      130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
-      146.83, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+      261.63, 0, 196.00, 0, 261.63, 0, 196.00, 0,
+      220.00, 0, 261.63, 0, 293.66, 0, 196.00, 0,
+      261.63, 0, 196.00, 0, 261.63, 0, 196.00, 0,
+      293.66, 0, 196.00, 0, 261.63, 0, 196.00, 0,
+    ];
+    const chords = [
+      [261.63, 329.63, 392.00], // C
+      [220.00, 261.63, 329.63], // Am
+      [349.23, 440.00, 523.25], // F
+      [293.66, 392.00, 493.88], // G
     ];
 
-    musicTimer = setInterval(() => {
+    const tick = () => {
       if (!state.musicOn) return;
-      if (audioCtx && audioCtx.state === "suspended") return;
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+        return;
+      }
 
       const step = musicStep % melody.length;
       const m = melody[step];
       const b = bass[step];
 
+      // Continuous warm ambient chord pad every 8 steps
+      if (step % 8 === 0) {
+        const chord = chords[(step / 8) % chords.length];
+        chord.forEach((freq) => playNote(freq, 1.4, "sine", 0.065));
+      }
+
       if (m > 0) {
-        // Alternate quirky square-ish staccato and bouncy triangle
-        playNote(m, 0.13, step % 4 === 2 ? "square" : "triangle", step % 4 === 2 ? 0.038 : 0.08);
+        playNote(m, 0.16, step % 4 === 2 ? "square" : "triangle", step % 4 === 2 ? 0.075 : 0.16);
       }
       if (b > 0) {
-        // Oom-pah tuba bass
-        playNote(b, 0.15, "sine", 0.11);
+        playNote(b, 0.18, "triangle", 0.14);
       }
-      // Goofy cartoon "boing" accent at the end of every 16-step phrase
-      if (step === 15) playBoing(280, 560, 0.12, 0.06);
-      if (step === 31) playBoing(520, 260, 0.14, 0.06);
+      if (step === 15) playBoing(280, 560, 0.14, 0.11);
+      if (step === 31) playBoing(520, 260, 0.16, 0.11);
 
       musicStep = (musicStep + 1) % melody.length;
-    }, 185);
+    };
+
+    tick();
+    musicTimer = setInterval(tick, 195);
   }
 
   function stopMusic() {
@@ -713,6 +728,7 @@
     renderShop();
     renderTrophies();
     showScreen("screen-game");
+    if (state.musicOn) startMusic();
     startTurn();
   }
 
