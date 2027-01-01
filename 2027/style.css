@@ -649,56 +649,27 @@ body {
   }
 }
 
-/* iPhone 16 / Mobile Landscape (e.g. 852x393, Chrome iOS): Full-height cartoon LEFT, controls RIGHT */
-@media (max-width: 1024px) and (orientation: landscape) {
+/* iPhone / Mobile Landscape: Cartoon 100% LEFT, HUD + Actions + Cameras RIGHT */
+@media (max-height: 600px) and (orientation: landscape), (max-width: 1024px) and (orientation: landscape) {
   body {
     padding: 4px 6px;
     align-items: stretch;
+    overflow: hidden;
   }
   #app {
-    gap: 4px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
     height: calc(100dvh - 8px);
     max-width: 100%;
   }
-  .hud {
-    padding: 3px 8px;
-    gap: 6px;
-    border-radius: 8px;
-    border-width: 2px;
-    box-shadow: 2px 2px 0 var(--ink);
-    flex-wrap: nowrap;
-  }
-  .badge-title {
-    font-size: 0.7rem;
-    padding: 2px 6px;
-  }
-  .clock-box {
-    font-size: 0.9rem;
-    padding: 1px 6px;
-  }
-  .mission-pill {
-    display: none;
-  }
-  .stat-pill {
-    font-size: 0.7rem;
-    padding: 1px 5px;
-  }
-  .mini-bar {
-    width: 38px;
-    height: 8px;
-  }
   .stage-wrapper {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr minmax(225px, 34vw);
-    grid-template-rows: 1fr auto;
-    gap: 6px;
-    align-items: stretch;
+    display: contents;
   }
   .comic-frame {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     aspect-ratio: auto;
     height: 100%;
     width: 100%;
@@ -706,18 +677,47 @@ body {
     border-radius: 12px;
     box-shadow: 4px 4px 0 var(--ink);
   }
-  .scene-canvas svg {
-    width: 100%;
-    height: 100%;
+  .hud {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 4px 8px;
+    gap: 4px;
+    border-radius: 10px;
+    border-width: 2.5px;
+    box-shadow: 2px 2px 0 var(--ink);
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .badge-title {
+    display: none;
+  }
+  .clock-box {
+    font-size: 0.88rem;
+    padding: 2px 6px;
+  }
+  .mission-pill {
+    display: none;
+  }
+  .stat-pill {
+    font-size: 0.68rem;
+    padding: 2px 5px;
+  }
+  .mini-bar {
+    width: 32px;
+    height: 8px;
   }
   .action-slot {
     position: static;
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 2;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    gap: 6px;
     overflow-y: auto;
+    pointer-events: none;
+  }
+  .action-slot > * {
+    pointer-events: auto;
   }
   .action-panel {
     max-width: 100%;
@@ -729,24 +729,26 @@ body {
     box-shadow: 3px 3px 0 var(--ink);
   }
   .action-panel h3 {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
   .action-panel p {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
   .comic-btn {
-    padding: 8px 10px;
-    font-size: 0.82rem;
+    padding: 7px 8px;
+    font-size: 0.78rem;
   }
   .camera-bar {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
+    gap: 4px;
+    position: relative;
+    z-index: 30;
   }
   .cam-btn {
-    padding: 8px 4px;
-    font-size: 0.74rem;
+    padding: 6px 4px;
+    font-size: 0.7rem;
     border-width: 2px;
     border-radius: 8px;
     box-shadow: 2px 2px 0 var(--ink);
@@ -754,7 +756,7 @@ body {
   .camera-tag {
     top: 6px;
     left: 6px;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     padding: 2px 6px;
   }
   .clues-board {
@@ -763,7 +765,7 @@ body {
     gap: 4px;
   }
   .clue-chip {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     padding: 2px 6px;
     border-width: 2px;
   }

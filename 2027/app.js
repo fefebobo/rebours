@@ -61,56 +61,115 @@ let musicTimer = null;
 let musicStep = 0;
 let blowNoiseNode = null;
 let blowGainNode = null;
+let bgAudioEl = null;
+let blowAudioEl = null;
+
+// Build an in-memory PCM WAV Blob URL so iOS Safari / Chrome iOS plays audio
+// through the media channel (bypassing the hardware Silent switch!).
+function createWavUrl(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
+function initIosMediaAudio() {
+  if (bgAudioEl) return;
+  const sr = 16000;
+  const beatSec = 0.39;
+  const totalBeats = 16;
+  const totalSamples = Math.floor(sr * beatSec * totalBeats);
+  const samples = new Float32Array(totalSamples);
+
+  const chords = [
+    { bass: 116.54, pad: [233.08, 293.66, 349.23], melody: [466.16, 523.25, 587.33, 466.16] },
+    { bass: 98.00,  pad: [196.00, 233.08, 293.66], melody: [587.33, 523.25, 466.16, 392.00] },
+    { bass: 155.56, pad: [233.08, 311.13, 392.00], melody: [466.16, 587.33, 622.25, 587.33] },
+    { bass: 174.61, pad: [261.63, 349.23, 440.00], melody: [523.25, 466.16, 440.00, 349.23] },
+  ];
+
+  for (let i = 0; i < totalSamples; i++) {
+    const t = i / sr;
+    const beatFloat = t / beatSec;
+    const barIdx = Math.floor(beatFloat / 4) % 4;
+    const beatInBar = Math.floor(beatFloat) % 4;
+    const localBeatT = (beatFloat % 1) * beatSec;
+    const barT = ((beatFloat % 4) * beatSec);
+    const chord = chords[barIdx];
+
+    // Pad envelope across bar
+    const padEnv = Math.min(1, barT / 0.08) * Math.exp(-barT * 0.7);
+    let padVal = 0;
+    for (const f of chord.pad) {
+      padVal += Math.sin(2 * Math.PI * f * t);
+    }
+    padVal = (padVal / 3) * 0.14 * padEnv;
+
+    // Bass
+    const bassEnv = Math.exp(-localBeatT * 2.2);
+    const bassVal = Math.sin(2 * Math.PI * chord.bass * t) * 0.22 * bassEnv;
+
+    // Melody
+    const melF = chord.melody[beatInBar];
+    const melEnv = Math.min(1, localBeatT / 0.03) * Math.exp(-localBeatT * 2.8);
+    const melVal = Math.sin(2 * Math.PI * melF * t) * 0.18 * melEnv;
+
+    samples[i] = padVal + bassVal + melVal;
+  }
+
+  bgAudioEl = new Audio(createWavUrl(samples, sr));
+  bgAudioEl.loop = true;
+  bgAudioEl.volume = 0.75;
+
+  // Breath/Blow WAV loop for iOS + PC
+  const blowSamples = new Float32Array(sr * 2);
+  let last = 0;
+  for (let i = 0; i < blowSamples.length; i++) {
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.18 * white) / 1.18;
+    blowSamples[i] = last * 0.55;
+  }
+  blowAudioEl = new Audio(createWavUrl(blowSamples, sr));
+  blowAudioEl.loop = true;
+  blowAudioEl.volume = 0.85;
+}
 
 function startBlowSound() {
   if (!state.soundOn) return;
   try {
-    ensureAudioUnlocked();
-    if (!audioCtx || blowNoiseNode) return;
-    const bufferSize = audioCtx.sampleRate * 2;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+    initIosMediaAudio();
+    if (blowAudioEl) {
+      blowAudioEl.currentTime = 0;
+      blowAudioEl.play().catch(() => {});
     }
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-    noise.loop = true;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 650;
-    filter.Q.value = 1.4;
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.08);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    noise.start();
-
-    blowNoiseNode = noise;
-    blowGainNode = gain;
   } catch (_) {}
 }
 
 function stopBlowSound() {
   try {
-    if (blowGainNode && audioCtx) {
-      blowGainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
-    }
-    if (blowNoiseNode) {
-      const node = blowNoiseNode;
-      setTimeout(() => {
-        try { node.stop(); node.disconnect(); } catch (_) {}
-      }, 90);
+    if (blowAudioEl) {
+      blowAudioEl.pause();
     }
   } catch (_) {}
-  blowNoiseNode = null;
-  blowGainNode = null;
 }
 
 function ensureAudioUnlocked() {
@@ -160,34 +219,10 @@ function playMusicNote(freq, startTime, duration, type, volume) {
 
 function startBackgroundMusic() {
   ensureAudioUnlocked();
-  if (musicTimer) return;
-  const beatSec = 0.39; // ~77 BPM eighth/quarter romantic groove
-
-  musicTimer = setInterval(() => {
-    if (!audioCtx || !state.started || !state.soundOn) return;
-    if (audioCtx.state === 'suspended') return;
-
-    const now = audioCtx.currentTime;
-    const barIdx = Math.floor(musicStep / 4) % BALLAD_CHORDS.length;
-    const beatInBar = musicStep % 4;
-    const chord = BALLAD_CHORDS[barIdx];
-
-    if (beatInBar === 0) {
-      // Warm electric-piano pad chord
-      chord.pad.forEach(f => playMusicNote(f, now, beatSec * 3.8, 'triangle', 0.16));
-      playMusicNote(chord.bass, now, beatSec * 1.9, 'sine', 0.35);
-    } else if (beatInBar === 2) {
-      playMusicNote(chord.bass, now, beatSec * 1.8, 'sine', 0.28);
-    }
-
-    // Gentle singing pop melody
-    const melFreq = chord.melody[beatInBar];
-    if (melFreq) {
-      playMusicNote(melFreq, now, beatSec * 0.92, 'sine', 0.22);
-    }
-
-    musicStep++;
-  }, beatSec * 1000);
+  initIosMediaAudio();
+  if (bgAudioEl && state.soundOn) {
+    bgAudioEl.play().catch(() => {});
+  }
 }
 function playSfx(type) {
   if (!state.soundOn) return;
@@ -1014,7 +1049,12 @@ window.addEventListener('keyup', (e) => {
 soundToggleBtn.addEventListener('click', () => {
   ensureAudioUnlocked();
   state.soundOn = !state.soundOn;
-  if (!state.soundOn) stopBlowSound();
+  if (!state.soundOn) {
+    stopBlowSound();
+    if (bgAudioEl) bgAudioEl.pause();
+  } else {
+    if (bgAudioEl && state.started) bgAudioEl.play().catch(() => {});
+  }
   if (musicGain) {
     musicGain.gain.value = state.soundOn ? 0.22 : 0;
   }
