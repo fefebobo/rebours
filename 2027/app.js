@@ -678,24 +678,25 @@ function render() {
     `;
 
     if (!allCardsRevealed) {
-      actionOverlay.innerHTML = `
-        <button class="scanner-card-btn ${state.secretsFound[0] ? 'found' : ''}" data-card="0" style="left:24%;top:66.5%;width:11.5%;height:26%;">
-          ${state.secretsFound[0] ? state.secretCodes[0] : '📱 Scanner'}
-        </button>
-        <button class="scanner-card-btn ${state.secretsFound[1] ? 'found' : ''}" data-card="1" style="left:44.2%;top:66.5%;width:11.5%;height:26%;">
-          ${state.secretsFound[1] ? state.secretCodes[1] : '📱 Scanner'}
-        </button>
-        <button class="scanner-card-btn ${state.secretsFound[2] ? 'found' : ''}" data-card="2" style="left:64.5%;top:66.5%;width:11.5%;height:26%;">
-          ${state.secretsFound[2] ? state.secretCodes[2] : '📱 Scanner'}
-        </button>
-      `;
+      actionOverlay.innerHTML = '';
       actionSlot.innerHTML = `
         <div class="action-panel">
           <h3>🔍 Images secrètes Unlock!</h3>
-          <p>Clique sur les 3 cartes à jour posées sur la table basse pour révéler les indices cachés !</p>
+          <p>Scanne les 3 cartes à jour posées sur la table basse :</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="comic-btn scanner-slot-btn ${state.secretsFound[0] ? 'mint' : ''}" data-card="0" style="flex:1;min-width:64px;">
+              ${state.secretsFound[0] ? '✅ ' + state.secretCodes[0] : '📱 Carte 1'}
+            </button>
+            <button class="comic-btn scanner-slot-btn ${state.secretsFound[1] ? 'mint' : ''}" data-card="1" style="flex:1;min-width:64px;">
+              ${state.secretsFound[1] ? '✅ ' + state.secretCodes[1] : '📱 Carte 2'}
+            </button>
+            <button class="comic-btn scanner-slot-btn ${state.secretsFound[2] ? 'mint' : ''}" data-card="2" style="flex:1;min-width:64px;">
+              ${state.secretsFound[2] ? '✅ ' + state.secretCodes[2] : '📱 Carte 3'}
+            </button>
+          </div>
         </div>
       `;
-      document.querySelectorAll('.scanner-card-btn').forEach(btn => {
+      document.querySelectorAll('.scanner-slot-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.card);
           if (!state.secretsFound[idx]) {
