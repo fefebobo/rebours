@@ -3,129 +3,366 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Réveillon Unlock! — Le Cartoon Interactif</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Courage pour 2027 — Portail Télétravail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="theme-corporate">
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
   <div id="app">
-    <!-- Top HUD -->
-    <header class="hud">
-      <div class="hud-left">
-        <span class="badge-title">UNLOCK! RÉVEILLON</span>
-        <div class="clock-box" id="clockBox">
-          <span class="clock-dot"></span>
-          <span id="clockDisplay">23:57</span>
-        </div>
+    <!-- Top persistent bar -->
+    <header id="topbar" class="topbar hidden">
+      <div class="topbar-left">
+        <span class="badge-dot" title="Statut Teams : Toujours Vert"></span>
+        <span id="game-title" class="game-title">Courage pour 2027</span>
       </div>
-
-      <div class="hud-center">
-        <div class="mission-pill" id="missionText">
-          Résous les énigmes Unlock! avant 00h00 et garde Fred éveillé !
-        </div>
-      </div>
-
-      <div class="hud-right">
-        <div class="stat-pill">
-          <span>🫧</span>
-          <strong id="bubblesScore">0/3</strong>
-        </div>
-        <div class="stat-pill">
-          <span>🔍</span>
-          <strong id="secretsScore">0/3</strong>
-        </div>
-        <div class="stat-pill">
-          <span>🧩</span>
-          <strong id="cluesDisplay">_ _ _</strong>
-        </div>
-        <div class="stat-pill fred-stat">
-          <span>😴 Fred:</span>
-          <div class="mini-bar"><div id="fredAwakeBar" style="width: 75%"></div></div>
-        </div>
+      <div class="topbar-right">
+        <button id="btn-music" class="icon-btn" title="Activer/Désactiver la musique" aria-label="Musique">🎵</button>
+        <button id="btn-sound" class="icon-btn" title="Activer/Désactiver les bruitages" aria-label="Sons">🔊</button>
+        <button id="btn-theme" class="icon-btn" title="Changer de thème (Corporate / Pyjama)" aria-label="Thème">🌙</button>
+        <button id="btn-options" class="icon-btn" title="Options & Profil" aria-label="Options">⚙️</button>
       </div>
     </header>
 
-    <!-- Main Comic Viewport -->
-    <main class="stage-wrapper">
-      <div class="comic-frame" id="comicFrame">
-        <!-- Dynamic Camera Badge -->
-        <div class="camera-tag" id="cameraTag">PLAN D'ENSEMBLE</div>
-
-        <!-- Love Actually TV Pip / Background Indicator -->
-        <div class="tv-toast hidden" id="tvToast">
-          📺 <strong>Love Actually :</strong> « HAHAHA ! »
+    <!-- SCREEN 1: PASSWORD GATE (2027) -->
+    <section id="screen-password" class="screen active">
+      <div class="card comic-card auth-card">
+        <div class="corp-stamp">🚨 ZONE ULTRA-SECRÈTE • CANAPÉ 2027</div>
+        <div class="credits-badge">✨ Version améliorée suite aux retours de Nico et Agnès</div>
+        <div class="cartoon-hero-mini">
+          <svg viewBox="0 0 220 120" class="hero-svg" aria-hidden="true">
+            <!-- Cozy couch -->
+            <rect x="25" y="68" width="170" height="36" rx="14" fill="#ff7b54" stroke="#1e293b" stroke-width="4"/>
+            <rect x="18" y="56" width="24" height="44" rx="10" fill="#ff9f68" stroke="#1e293b" stroke-width="4"/>
+            <rect x="178" y="56" width="24" height="44" rx="10" fill="#ff9f68" stroke="#1e293b" stroke-width="4"/>
+            <!-- Character head -->
+            <circle cx="110" cy="42" r="22" fill="#fde68a" stroke="#1e293b" stroke-width="4"/>
+            <!-- Sunglasses -->
+            <rect x="93" y="34" width="15" height="10" rx="3" fill="#0f172a"/>
+            <rect x="112" y="34" width="15" height="10" rx="3" fill="#0f172a"/>
+            <line x1="108" y1="38" x2="112" y2="38" stroke="#0f172a" stroke-width="3"/>
+            <!-- Smirk -->
+            <path d="M102 52 Q110 58 119 51" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            <!-- Laptop -->
+            <polygon points="82,78 138,78 145,95 75,95" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+            <rect x="86" y="56" width="48" height="24" rx="4" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="126" cy="64" r="3" fill="#22c55e"/>
+            <!-- Coffee steam -->
+            <path class="steam steam-1" d="M55 58 Q50 50 56 42" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="46" y="60" width="16" height="16" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+          </svg>
         </div>
-
-        <!-- Scene Container (rendered by JS) -->
-        <div class="scene-canvas" id="sceneCanvas"></div>
-
-        <!-- Interactive Overlay Controls per Camera (card hotspots) -->
-        <div class="action-overlay" id="actionOverlay"></div>
-
-        <!-- Always-Visible Revealed Clues Board on Screen -->
-        <div class="clues-board" id="cluesBoard">
-          <span class="clue-chip locked" id="clueChip1">🫧 ???</span>
-          <span class="clue-chip locked" id="clueChip2">🔦 ???</span>
-          <span class="clue-chip locked" id="clueChip3">🍕 ???</span>
+        <h1>Portail Télétravail 2027</h1>
+        <p class="subtitle">
+          Halte là ! Prouve que tu fais partie de l'élite du pyjama-productif.
+          Entre le mot de passe de l'année pour badger depuis ton lit.
+        </p>
+        <form id="form-password" class="auth-form" autocomplete="off">
+          <div class="input-group">
+            <label for="input-password">🔑 Mot de passe d'accès</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="input-password"
+                inputmode="numeric"
+                placeholder="Indice : l'année du courage..."
+                required
+                autofocus
+              />
+              <button type="button" id="toggle-password" class="toggle-pw" title="Afficher / Masquer">👁️</button>
+            </div>
+          </div>
+          <p id="password-error" class="error-msg hidden"></p>
+          <button type="submit" class="btn btn-primary btn-full btn-bounce">
+            Badger à distance ! 🛋️→
+          </button>
+        </form>
+        <div class="auth-footer">
+          <span>Statut Teams simulé : <strong class="status-green">● Disponible (en charentaises)</strong></span>
         </div>
       </div>
+    </section>
 
-      <!-- Action Panel Slot (overlays on desktop, dedicated dock on mobile) -->
-      <div id="actionSlot" class="action-slot"></div>
+    <!-- SCREEN 2: NAME ENTRY & PROFILE SETUP -->
+    <section id="screen-name" class="screen hidden">
+      <div class="card comic-card auth-card">
+        <div class="corp-stamp">🪪 ÉTAPE 2 • CRÉATION DU HÉROS</div>
+        <div class="credits-badge">✨ Version améliorée suite aux retours de Nico et Agnès</div>
+        <div class="auth-icon float-anim">🦸‍♂️</div>
+        <h1>Qui esquive le bureau aujourd'hui ?</h1>
+        <p class="subtitle">
+          Ton prénom est stocké localement pour baptiser ton aventure :
+          <em>« Courage pour 2027 mon [Prénom] »</em> !
+        </p>
+        <form id="form-name" class="auth-form" autocomplete="off">
+          <div class="input-group">
+            <label for="input-name">✏️ Ton prénom</label>
+            <input
+              type="text"
+              id="input-name"
+              placeholder="Ex : Fred, Camille, Alex..."
+              maxlength="24"
+              required
+            />
+          </div>
 
-      <!-- Camera Switcher (Champs / Contre-Champs) -->
-      <nav class="camera-bar" aria-label="Angles de caméra">
-        <button class="cam-btn active" data-cam="wide">
-          🎬 Plan d'ensemble
-        </button>
-        <button class="cam-btn" data-cam="charlotte">
-          🫧 Champ : Charlotte
-        </button>
-        <button class="cam-btn" data-cam="antoine">
-          📱 Champ : Antoine
-        </button>
-        <button class="cam-btn" data-cam="fred">
-          🍕 Contre-champ : Fred & Télé
-        </button>
-      </nav>
-    </main>
+          <div class="input-group">
+            <label>🎭 Ta spécialité d'esquive</label>
+            <div id="archetype-grid" class="archetype-grid"></div>
+          </div>
 
-    <!-- Bottom Comic Dialogue / Narrator Strip -->
-    <footer class="narrator-bar">
-      <p id="narratorText">
-        23h57. La table basse croule sous les victuailles. La situation est franchement bizarre...
-      </p>
-      <div class="footer-actions">
-        <button id="soundToggleBtn" class="small-btn" title="Activer/Couper les sons synthétiques">🔊 Son</button>
-        <button id="restartBtn" class="small-btn">↻ Recommencer</button>
+          <div class="input-group">
+            <label>🔥 Niveau des RH</label>
+            <div class="segmented" id="difficulty-selector">
+              <button type="button" data-diff="chill" class="seg-btn">😎 Cool</button>
+              <button type="button" data-diff="normal" class="seg-btn active">💼 Normal</button>
+              <button type="button" data-diff="hardcore" class="seg-btn">🦖 RH Tyrans</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>📅 Durée de la planque</label>
+            <div class="segmented" id="mode-selector">
+              <button type="button" data-mode="campaign" class="seg-btn active">📅 2027 (12 mois)</button>
+              <button type="button" data-mode="infinite" class="seg-btn">♾️ Jusqu'à la retraite</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-bounce">
+            Lancer l'opération Canapé 2027 🚀
+          </button>
+        </form>
       </div>
-    </footer>
-  </div>
+    </section>
 
-  <!-- Start / Orientation & Audio Unlock Overlay -->
-  <div id="startOverlay" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-badge">UNLOCK! RÉVEILLON</div>
-      <h2>Prêt pour le réveillon ?</h2>
-      <p class="landscape-tip" id="landscapeTip">
-        📱 <strong>Sur téléphone :</strong> passe en <strong>mode paysage</strong> pour profiter pleinement du cartoon !
-      </p>
-      <p class="modal-sub">
-        🎵 Musique d'ambiance romantique incluse (PC &amp; iPhone).
-      </p>
-      <button id="startGameBtn" class="comic-btn gold start-btn">
-        🎬 Commencer &amp; Activer la musique
-      </button>
+    <!-- SCREEN 3: MAIN GAME -->
+    <section id="screen-game" class="screen hidden">
+      <div class="game-layout">
+        <!-- Sidebar: Profile & Meters -->
+        <aside class="sidebar">
+          <div class="card comic-card profile-card">
+            <div class="profile-header">
+              <div id="player-avatar" class="avatar wiggle-hover">🖨️</div>
+              <div class="profile-title-wrap">
+                <h2 id="player-greeting">Courage pour 2027 !</h2>
+                <span id="player-archetype-label" class="tag">L'Imprimeur Fantôme</span>
+              </div>
+            </div>
+
+            <div class="teams-ticker" id="teams-ticker">
+              <span class="status-green">●</span> <span id="teams-status-text">En réunion avec mon oreiller</span>
+            </div>
+
+            <div class="round-banner">
+              <div>
+                <span class="round-label">Calendrier</span>
+                <strong id="round-display">Janvier 2027</strong>
+              </div>
+              <div>
+                <span class="round-label">Jours au bureau</span>
+                <strong id="office-days-display" class="zero-days">0</strong>
+              </div>
+            </div>
+
+            <div class="meters">
+              <div class="meter">
+                <div class="meter-head">
+                  <span>🏢 Crédibilité RH</span>
+                  <span id="val-cred">80%</span>
+                </div>
+                <div class="bar"><div id="bar-cred" class="bar-fill cred" style="width: 80%"></div></div>
+              </div>
+              <div class="meter">
+                <div class="meter-head">
+                  <span>🛋️ Confort Pyjama</span>
+                  <span id="val-comfort">80%</span>
+                </div>
+                <div class="bar"><div id="bar-comfort" class="bar-fill comfort" style="width: 80%"></div></div>
+              </div>
+              <div class="meter">
+                <div class="meter-head">
+                  <span>🎭 Culot Disponible</span>
+                  <span id="val-audacity">60%</span>
+                </div>
+                <div class="bar"><div id="bar-audacity" class="bar-fill audacity" style="width: 60%"></div></div>
+              </div>
+            </div>
+
+            <div class="currency-box">
+              <span>☕ Économies café &amp; essence :</span>
+              <strong id="val-points">25 pts</strong>
+            </div>
+          </div>
+
+          <!-- Quick Tools: Shop, Generator, Trophies -->
+          <div class="card comic-card tabs-card">
+            <div class="tab-buttons">
+              <button class="tab-btn active" data-tab="shop">🛒 Alibis</button>
+              <button class="tab-btn" data-tab="generator">🎲 Pipoteur</button>
+              <button class="tab-btn" data-tab="trophies">🏆 Succès</button>
+            </div>
+
+            <div id="tab-shop" class="tab-panel active">
+              <p class="small-hint">Gadgets certifiés anti-open-space :</p>
+              <div id="shop-list" class="shop-list"></div>
+            </div>
+
+            <div id="tab-generator" class="tab-panel hidden">
+              <p class="small-hint">Assembleur d'excuses improbables (gratuit) :</p>
+              <div id="generated-excuse" class="generated-box">
+                Clique pour générer une excuse prête à copier-coller sur Teams !
+              </div>
+              <button id="btn-generate-excuse" class="btn btn-secondary btn-full">🎲 Générer une excuse</button>
+            </div>
+
+            <div id="tab-trophies" class="tab-panel hidden">
+              <div id="trophies-list" class="trophies-list"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Play Area -->
+        <main class="play-area">
+          <!-- Cartoon Stage Scene -->
+          <div class="card comic-card scene-card" id="scene-card">
+            <div class="scene-badge" id="scene-mood-badge">😎 MODE CANAPÉ ACTIF</div>
+            <svg viewBox="0 0 480 150" class="stage-svg" id="stage-svg" aria-hidden="true">
+              <!-- Living room background -->
+              <rect x="0" y="0" width="480" height="150" rx="12" fill="#e0f2fe"/>
+              <!-- Window showing far-away office -->
+              <rect x="26" y="16" width="96" height="68" rx="8" fill="#bae6fd" stroke="#1e293b" stroke-width="3"/>
+              <!-- Tiny office building -->
+              <rect x="56" y="34" width="34" height="48" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+              <rect x="63" y="42" width="6" height="6" fill="#fef08a"/>
+              <rect x="76" y="42" width="6" height="6" fill="#fef08a"/>
+              <rect x="63" y="54" width="6" height="6" fill="#fef08a"/>
+              <rect x="76" y="54" width="6" height="6" fill="#fef08a"/>
+              <!-- Big red cross over office -->
+              <line x1="50" y1="30" x2="96" y2="78" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+              <line x1="96" y1="30" x2="50" y2="78" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Floor -->
+              <rect x="0" y="118" width="480" height="32" fill="#fde68a"/>
+              <line x1="0" y1="118" x2="480" y2="118" stroke="#1e293b" stroke-width="3"/>
+
+              <!-- Cozy Sofa -->
+              <rect x="165" y="78" width="190" height="46" rx="16" fill="#fb7185" stroke="#1e293b" stroke-width="3.5"/>
+              <rect x="155" y="66" width="26" height="58" rx="10" fill="#f43f5e" stroke="#1e293b" stroke-width="3.5"/>
+              <rect x="339" y="66" width="26" height="58" rx="10" fill="#f43f5e" stroke="#1e293b" stroke-width="3.5"/>
+
+              <!-- Hero on sofa -->
+              <g id="svg-hero" class="hero-bob">
+                <circle cx="255" cy="54" r="21" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+                <!-- Eyes (normal/happy/panic toggled via CSS class) -->
+                <circle cx="247" cy="51" r="3" fill="#1e293b"/>
+                <circle cx="263" cy="51" r="3" fill="#1e293b"/>
+                <path id="svg-mouth" d="M247 62 Q255 69 263 62" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                <!-- Sweat drop (hidden unless stressed) -->
+                <path id="svg-sweat" d="M278 40 Q283 49 278 52 Q273 49 278 40 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="1.5" opacity="0"/>
+              </g>
+
+              <!-- Laptop on lap -->
+              <polygon points="228,88 282,88 290,104 220,104" fill="#cbd5e1" stroke="#1e293b" stroke-width="3"/>
+              <rect x="234" y="66" width="42" height="23" rx="4" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="268" cy="73" r="3" fill="#22c55e"/>
+
+              <!-- Sleeping Cat on the right -->
+              <g transform="translate(390, 92)">
+                <ellipse cx="24" cy="18" rx="20" ry="12" fill="#fbbf24" stroke="#1e293b" stroke-width="3"/>
+                <circle cx="10" cy="14" r="9" fill="#fbbf24" stroke="#1e293b" stroke-width="3"/>
+                <polygon points="4,8 8,0 12,8" fill="#fbbf24" stroke="#1e293b" stroke-width="2.5"/>
+                <polygon points="11,8 15,0 18,8" fill="#fbbf24" stroke="#1e293b" stroke-width="2.5"/>
+                <text x="22" y="-2" font-size="12" font-weight="bold" fill="#1e293b">Zzz</text>
+              </g>
+            </svg>
+            <div id="comic-onomatopoeia" class="comic-pop hidden">ESQUIVE !</div>
+          </div>
+
+          <!-- Incoming Corporate Threat / Event -->
+          <div class="card comic-card event-card speech-bubble" id="event-card">
+            <div class="event-header">
+              <span id="event-sender-badge" class="sender-badge">💬 Teams • Manager</span>
+              <span id="event-urgency" class="urgency-tag">Pression moyenne</span>
+            </div>
+            <h3 id="event-title">Notification entrante...</h3>
+            <p id="event-desc" class="event-desc"></p>
+            <div id="active-buffs" class="active-buffs"></div>
+          </div>
+
+          <!-- Result Banner -->
+          <div id="result-card" class="card comic-card result-card hidden">
+            <div class="result-badge" id="result-badge">RÉSULTAT</div>
+            <h3 id="result-title"></h3>
+            <p id="result-text"></p>
+            <div id="result-deltas" class="result-deltas"></div>
+            <button id="btn-next-turn" class="btn btn-primary btn-full-mobile btn-bounce">Passer au mois suivant →</button>
+          </div>
+
+          <!-- Excuse Choices -->
+          <div id="choices-section" class="choices-section">
+            <div class="choices-header">
+              <h4>🎯 Choisis ton excuse spécieuse :</h4>
+              <button id="btn-reroll" class="btn btn-ghost" title="Changer les excuses proposées (coûte 10 pts)">🔄 Changer (10 pts)</button>
+            </div>
+            <div id="choices-grid" class="choices-grid"></div>
+          </div>
+
+          <!-- Log / History -->
+          <div class="card comic-card log-card">
+            <h4>📜 Journal de bord du télétravailleur</h4>
+            <ul id="game-log" class="game-log"></ul>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: END GAME -->
+    <section id="screen-end" class="screen hidden">
+      <div class="card comic-card end-card">
+        <div id="end-icon" class="end-icon float-anim">🏆</div>
+        <h1 id="end-title">Bilan 2027</h1>
+        <p id="end-subtitle" class="subtitle"></p>
+        <div id="end-stats" class="end-stats"></div>
+        <div id="end-verdict" class="end-verdict"></div>
+        <div class="end-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-bounce">Rejouer 2027 🔄</button>
+          <button id="btn-switch-infinite" class="btn btn-secondary">Mode Infini ♾️</button>
+          <button id="btn-change-profile" class="btn btn-ghost">Changer de prénom / options</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTIONS MODAL -->
+    <div id="modal-options" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="card comic-card modal-card">
+        <div class="modal-header">
+          <h3>⚙️ Options &amp; Profil</h3>
+          <button id="btn-close-options" class="icon-btn" aria-label="Fermer">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="opt-name">Modifier le prénom stocké</label>
+            <div class="inline-row">
+              <input type="text" id="opt-name" maxlength="24" />
+              <button id="btn-save-name" class="btn btn-secondary">OK</button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Statistiques mémorisées</label>
+            <div id="saved-stats-box" class="saved-stats-box"></div>
+          </div>
+          <div class="modal-footer-actions">
+            <button id="btn-restart-run" class="btn btn-secondary">Recommencer la partie</button>
+            <button id="btn-reset-all" class="btn btn-danger">Tout réinitialiser (mot de passe inclus)</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-
-  <!-- Portrait Rotate Reminder (mobile portrait during gameplay) -->
-  <div id="rotateBanner" class="rotate-banner hidden">
-    <span>📱 Tourne ton écran en <strong>paysage</strong> pour mieux voir !</span>
-    <button id="dismissRotateBtn" class="small-btn">OK</button>
-  </div>
-
-  <!-- Midnight / Finale Overlay -->
-  <div id="confettiLayer" class="confetti-layer hidden"></div>
 
   <script src="app.js"></script>
 </body>
