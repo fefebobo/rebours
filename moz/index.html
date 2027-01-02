@@ -1,1 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Méthode Besson — Générateur de Blockbuster EuropaCorp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
 
+  <header class="studio-header">
+    <div class="studio-badge">
+      <span class="rec-dot"></span>
+      EUROPACORP-MATIC 3000 • HOMMAGE PARODIQUE À MOZINOR
+    </div>
+    <div class="header-actions">
+      <button id="soundToggle" class="btn-ghost" type="button" aria-pressed="true" title="Activer/désactiver les bruitages et le synthé Éric Serra">
+        <span id="soundIcon">🔊</span> Son : ON
+      </button>
+      <button id="serraBtn" class="btn-ghost" type="button" title="Lancer une nappe de synthé dramatique façon Éric Serra">
+        🎹 Jingle Éric Serra
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <p class="eyebrow">« T'as 5 minutes ? On va écrire un scénario de 90 millions d'euros. »</p>
+      <h1 class="main-title">LA MÉTHODE <span class="accent">BESSON</span></h1>
+      <p class="subtitle">
+        La machine à sous officielle des clichés EuropaCorp : tirez le levier, verrouillez vos meilleurs stéréotypes et produisez votre prochain blockbuster en 3 secondes.
+      </p>
+
+      <div class="mode-switch" role="tablist" aria-label="Mode de génération">
+        <button id="tabSlot" class="mode-btn active" role="tab" aria-selected="true" type="button">
+          🎰 Machine à Sous
+        </button>
+        <button id="tabMatrix" class="mode-btn" role="tab" aria-selected="false" type="button">
+          📊 Tableau à Double Entrée
+        </button>
+      </div>
+    </section>
+
+    <!-- MODE 1 : MACHINE À SOUS -->
+    <section id="slotView" class="machine-chassis" aria-label="Machine à sous La Méthode Besson">
+      <div class="chassis-top-bar">
+        <div class="marquee-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="chassis-label">ROULETTE SCÉNARISTIQUE • 4 BOBINES</span>
+        <div class="marquee-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="reels-grid">
+        <!-- Bobine 1 : Le Héros -->
+        <article class="reel-card" data-category="hero">
+          <div class="reel-header">
+            <span class="reel-num">01</span>
+            <h2>LE HÉROS</h2>
+            <button class="lock-btn" data-lock="hero" type="button" title="Verrouiller cette bobine" aria-pressed="false">
+              🔓
+            </button>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel-hero">
+              <!-- Rempli dynamiquement par JS -->
+            </div>
+            <div class="reel-highlight" aria-hidden="true"></div>
+          </div>
+          <p class="reel-caption" id="caption-hero">Un profil type en costard ou débardeur.</p>
+        </article>
+
+        <!-- Bobine 2 : L'Antagoniste -->
+        <article class="reel-card" data-category="villain">
+          <div class="reel-header">
+            <span class="reel-num">02</span>
+            <h2>L'ANTAGONISTE</h2>
+            <button class="lock-btn" data-lock="villain" type="button" title="Verrouiller cette bobine" aria-pressed="false">
+              🔓
+            </button>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel-villain"></div>
+            <div class="reel-highlight" aria-hidden="true"></div>
+          </div>
+          <p class="reel-caption" id="caption-villain">Des méchants très méchants et peu bavards.</p>
+        </article>
+
+        <!-- Bobine 3 : L'Élément Déclencheur -->
+        <article class="reel-card" data-category="trigger">
+          <div class="reel-header">
+            <span class="reel-num">03</span>
+            <h2>DÉCLENCHEUR</h2>
+            <button class="lock-btn" data-lock="trigger" type="button" title="Verrouiller cette bobine" aria-pressed="false">
+              🔓
+            </button>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel-trigger"></div>
+            <div class="reel-highlight" aria-hidden="true"></div>
+          </div>
+          <p class="reel-caption" id="caption-trigger">Un prétexte simple pour casser des voitures.</p>
+        </article>
+
+        <!-- Bobine 4 : Le Décor / Twist -->
+        <article class="reel-card" data-category="setting">
+          <div class="reel-header">
+            <span class="reel-num">04</span>
+            <h2>DÉCOR &amp; CLIMAX</h2>
+            <button class="lock-btn" data-lock="setting" type="button" title="Verrouiller cette bobine" aria-pressed="false">
+              🔓
+            </button>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel-setting"></div>
+            <div class="reel-highlight" aria-hidden="true"></div>
+          </div>
+          <p class="reel-caption" id="caption-setting">Où vont exploser les Peugeot 406.</p>
+        </article>
+      </div>
+
+      <!-- Ingrédients obligatoires -->
+      <div class="mandatory-bar">
+        <div class="mandatory-title">
+          <span>⚠️ INGRÉDIENTS OBLIGATOIRES (CLAUSE EUROPACORP)</span>
+          <span class="mandatory-sub">Inclus automatiquement dans chaque scénario</span>
+        </div>
+        <div class="mandatory-pills">
+          <button class="pill active locked-pill" data-ingredient="audi" type="button" title="Clause non négociable">
+            🚗 Course-poursuite en Audi noire
+          </button>
+          <button class="pill active locked-pill" data-ingredient="yamakasi" type="button" title="Clause non négociable">
+            🤸 Cascades de Yamakasi sur les toits
+          </button>
+          <button class="pill active locked-pill" data-ingredient="serra" type="button" title="Clause non négociable">
+            🎹 Musique d'Éric Serra
+          </button>
+          <button class="pill active" id="toggle406" data-ingredient="peugeot" type="button" aria-pressed="true">
+            💥 Carambolage de Peugeot 406
+          </button>
+        </div>
+      </div>
+
+      <div class="spin-controls">
+        <button id="spinBtn" class="btn-spin" type="button">
+          <span class="spin-lever">🕹️</span>
+          <span class="spin-text">ACTION ! TIRER LE LEVIER</span>
+        </button>
+        <button id="unlockAllBtn" class="btn-secondary" type="button" title="Déverrouiller toutes les bobines">
+          Tout déverrouiller
+        </button>
+      </div>
+    </section>
+
+    <!-- MODE 2 : TABLEAU À DOUBLE ENTRÉE -->
+    <section id="matrixView" class="matrix-panel hidden" aria-label="Tableau à double entrée">
+      <div class="matrix-header">
+        <div>
+          <h2>📊 LE TABLEAU À DOUBLE ENTRÉE</h2>
+          <p>Cliquez sur une case (Héros × Antagoniste) pour assembler manuellement votre scénario, ou choisissez un déclencheur et un décor ci-dessous.</p>
+        </div>
+        <button id="matrixRandomBtn" class="btn-spin btn-spin-sm" type="button">🎲 Tirage Aléatoire</button>
+      </div>
+
+      <div class="matrix-controls-row">
+        <label class="select-group">
+          <span>⚡ Élément déclencheur :</span>
+          <select id="matrixTriggerSelect"></select>
+        </label>
+        <label class="select-group">
+          <span>📍 Décor &amp; Climax :</span>
+          <select id="matrixSettingSelect"></select>
+        </label>
+      </div>
+
+      <div class="matrix-scroll">
+        <table class="besson-table" id="bessonTable">
+          <!-- Généré par JS -->
+        </table>
+      </div>
+    </section>
+
+    <!-- RÉSULTAT : DOSSIER DE PRODUCTION -->
+    <section id="outputSection" class="output-grid" aria-live="polite">
+      <!-- Affiche Parodique -->
+      <aside class="poster-card" id="posterCard">
+        <div class="poster-top-tag">EUROPACORP PRÉSENTE</div>
+        <div class="poster-visual" id="posterVisual">
+          <div class="poster-icons" id="posterIcons">🚕 💥 🥷</div>
+          <div class="poster-audi-beam" aria-hidden="true"></div>
+        </div>
+        <div class="poster-body">
+          <p class="poster-tagline" id="posterTagline">« IL VOULAIT JUSTE LIVRER UN COLIS. »</p>
+          <h3 class="poster-title" id="posterTitle">TRANSPORTEUR SUR LES TOITS</h3>
+          <div class="poster-ratings">
+            <span class="rating-badge">📰 Presse : <strong id="ratingPress">1.5/5</strong></span>
+            <span class="rating-badge">🍿 Public : <strong id="ratingPublic">4.3/5</strong></span>
+          </div>
+          <div class="poster-billing">
+            UN FILM PRODUIT PAR <strong>LUC B.</strong> • CASCADES <strong>YAMAKASI</strong> • MUSIQUE <strong>ÉRIC SERRA</strong> • AUDI NOIRE FOURNIE PAR <strong>LA CONCESSION D'AUBERVILLIERS</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Scénario & Réplique Mozinor -->
+      <div class="script-card">
+        <div class="script-header">
+          <div>
+            <span class="clap-badge">🎬 FICHE SCÉNARIO</span>
+            <h2 id="scriptMovieTitle">TRANSPORTEUR SUR LES TOITS</h2>
+          </div>
+          <div class="script-actions">
+            <button id="copyBtn" class="btn-ghost" type="button">📋 Copier le pitch</button>
+          </div>
+        </div>
+
+        <div class="combo-summary" id="comboSummary">
+          <!-- Badges du tirage -->
+        </div>
+
+        <div class="acts-list" id="actsList">
+          <!-- Actes I, II, III -->
+        </div>
+
+        <blockquote class="mozinor-quote">
+          <span class="quote-label">🎙️ RÉPLIQUE CULTE (DOUBLAGE MOZINOR)</span>
+          <p id="mozinorQuote">« Eh oh, doucement sur les jantes alu, c'est une Audi de fonction ! »</p>
+        </blockquote>
+
+        <div class="budget-bar">
+          <span>💰 Budget estimé : <strong id="budgetEst">42 M€</strong></span>
+          <span>🚙 Voitures détruites : <strong id="carsDestroyed">19</strong></span>
+          <span>🎯 Crédibilité : <strong id="credibilityScore">4%</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section class="history-section">
+      <div class="history-header">
+        <h2>🎞️ VOS DERNIERS CHEFS-D'ŒUVRE</h2>
+        <button id="clearHistoryBtn" class="btn-ghost" type="button">Vider l'historique</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="empty-history">Tirez le levier pour enregistrer votre premier blockbuster EuropaCorp.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    Parodie inspirée de <strong>« La Méthode Besson »</strong> de Mozinor • 100% client-side, garanti sans cascadeur blessé.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
